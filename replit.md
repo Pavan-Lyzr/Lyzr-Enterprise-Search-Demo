@@ -86,3 +86,7 @@ Using official logos from Wikipedia/CDN:
 - Added external search toggle (globe icon) in search bar next to send button
 - Updated connector logos for Linear, MS Teams, SharePoint with provided URLs
 - Redesigned Knowledge Graph: removed 4 stat cards, improved visualization with more nodes (Employee Satisfaction, Work-Life Balance, Remote Work, etc.), added comprehensive document list below graph
+- Fixed duplicate sources in search results - each source (Slack, Notion, Google Drive, Confluence) now appears only once
+- Expanded source dropdowns show actual documents with titles, snippets, authors, timestamps in Google-style format
+- Made search layout wider (max-w-4xl) and left-aligned instead of narrow centered
+- Fixed duplicate search trigger issue with hasSearchedRef

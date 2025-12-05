@@ -64,12 +64,14 @@ export default function SearchPage() {
 
   const [filters, setFilters] = React.useState<FilterValue>({})
   const [selectedSources, setSelectedSources] = React.useState<string[]>(["all"])
+  const hasSearchedRef = React.useRef(false)
 
   React.useEffect(() => {
-    if (initialQuery && !query) {
+    if (initialQuery && !hasSearchedRef.current) {
+      hasSearchedRef.current = true
       search(initialQuery)
     }
-  }, [initialQuery, query, search])
+  }, [initialQuery, search])
 
   const handleSearch = (newQuery: string) => {
     search(newQuery)
@@ -101,7 +103,7 @@ export default function SearchPage() {
             <SearchBar
               defaultValue={initialQuery}
               onSearch={handleSearch}
-              className="max-w-3xl"
+              className="max-w-4xl"
             />
           </div>
           <div className="px-6 pb-3">
@@ -110,7 +112,7 @@ export default function SearchPage() {
         </div>
 
         <div className="flex-1 overflow-auto">
-          <div className="max-w-3xl px-6 py-6 space-y-6">
+          <div className="max-w-4xl px-6 py-6 space-y-6">
             {isLoading && !answer && searchSteps.length === 0 && (
               <AnswerPanelSkeleton />
             )}
