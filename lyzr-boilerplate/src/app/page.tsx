@@ -12,9 +12,11 @@ function getGreeting(): string {
 }
 
 export default function HomePage() {
-  const [greeting, setGreeting] = React.useState("Hello")
+  const [mounted, setMounted] = React.useState(false)
+  const [greeting, setGreeting] = React.useState("Welcome")
   
   React.useEffect(() => {
+    setMounted(true)
     setGreeting(getGreeting())
   }, [])
 
