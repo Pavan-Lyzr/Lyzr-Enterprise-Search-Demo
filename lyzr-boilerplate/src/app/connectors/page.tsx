@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { AppShell } from "@/components/layout/app-shell"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
@@ -15,13 +15,6 @@ import {
   AlertCircle,
   Clock,
   FileText,
-  MessageSquare,
-  Users,
-  Calendar,
-  Mail,
-  Database,
-  Cloud,
-  GitBranch
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -29,8 +22,7 @@ interface Connector {
   id: string
   name: string
   description: string
-  icon: React.ElementType
-  color: string
+  logo: string
   status: "connected" | "disconnected" | "syncing" | "error"
   documentsIndexed?: number
   lastSync?: string
@@ -42,8 +34,7 @@ const connectors: Connector[] = [
     id: "confluence",
     name: "Confluence",
     description: "Atlassian's team collaboration and documentation platform",
-    icon: FileText,
-    color: "#0052CC",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Atlassian_Confluence_2017_logo_%28cropped%29.svg/1200px-Atlassian_Confluence_2017_logo_%28cropped%29.svg.png",
     status: "connected",
     documentsIndexed: 1234,
     lastSync: "5 min ago",
@@ -53,8 +44,7 @@ const connectors: Connector[] = [
     id: "slack",
     name: "Slack",
     description: "Team messaging and collaboration",
-    icon: MessageSquare,
-    color: "#4A154B",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Slack_icon_2019.svg/2048px-Slack_icon_2019.svg.png",
     status: "connected",
     documentsIndexed: 8456,
     lastSync: "2 min ago",
@@ -64,8 +54,7 @@ const connectors: Connector[] = [
     id: "google-drive",
     name: "Google Drive",
     description: "Cloud storage and file sharing",
-    icon: Cloud,
-    color: "#4285F4",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Google_Drive_icon_%282020%29.svg/1147px-Google_Drive_icon_%282020%29.svg.png",
     status: "connected",
     documentsIndexed: 3421,
     lastSync: "10 min ago",
@@ -75,8 +64,7 @@ const connectors: Connector[] = [
     id: "notion",
     name: "Notion",
     description: "All-in-one workspace for notes and docs",
-    icon: FileText,
-    color: "#000000",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Notion-logo.svg/2048px-Notion-logo.svg.png",
     status: "syncing",
     documentsIndexed: 892,
     lastSync: "Syncing...",
@@ -86,8 +74,7 @@ const connectors: Connector[] = [
     id: "github",
     name: "GitHub",
     description: "Code hosting and version control",
-    icon: GitBranch,
-    color: "#24292F",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Octicons-mark-github.svg/1024px-Octicons-mark-github.svg.png",
     status: "connected",
     documentsIndexed: 567,
     lastSync: "1 hour ago",
@@ -97,8 +84,7 @@ const connectors: Connector[] = [
     id: "jira",
     name: "Jira",
     description: "Project and issue tracking",
-    icon: Database,
-    color: "#0052CC",
+    logo: "https://cdn.worldvectorlogo.com/logos/jira-1.svg",
     status: "error",
     documentsIndexed: 2134,
     lastSync: "Failed",
@@ -108,8 +94,7 @@ const connectors: Connector[] = [
     id: "gmail",
     name: "Gmail",
     description: "Email communication",
-    icon: Mail,
-    color: "#EA4335",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Gmail_icon_%282020%29.svg/1200px-Gmail_icon_%282020%29.svg.png",
     status: "disconnected",
     category: "communication",
   },
@@ -117,8 +102,7 @@ const connectors: Connector[] = [
     id: "calendar",
     name: "Google Calendar",
     description: "Calendar and scheduling",
-    icon: Calendar,
-    color: "#34A853",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Google_Calendar_icon_%282020%29.svg/2048px-Google_Calendar_icon_%282020%29.svg.png",
     status: "disconnected",
     category: "productivity",
   },
@@ -129,8 +113,7 @@ const availableConnectors: Connector[] = [
     id: "dropbox",
     name: "Dropbox",
     description: "Cloud storage and file synchronization",
-    icon: Cloud,
-    color: "#0061FF",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Dropbox_Icon.svg/1101px-Dropbox_Icon.svg.png",
     status: "disconnected",
     category: "storage",
   },
@@ -138,8 +121,7 @@ const availableConnectors: Connector[] = [
     id: "teams",
     name: "Microsoft Teams",
     description: "Team collaboration and communication",
-    icon: Users,
-    color: "#6264A7",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Microsoft_Office_Teams_%282018%E2%80%93present%29.svg/1200px-Microsoft_Office_Teams_%282018%E2%80%93present%29.svg.png",
     status: "disconnected",
     category: "communication",
   },
@@ -147,8 +129,7 @@ const availableConnectors: Connector[] = [
     id: "sharepoint",
     name: "SharePoint",
     description: "Enterprise content management",
-    icon: Database,
-    color: "#038387",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Microsoft_Office_SharePoint_%282019%E2%80%93present%29.svg/1200px-Microsoft_Office_SharePoint_%282019%E2%80%93present%29.svg.png",
     status: "disconnected",
     category: "storage",
   },
@@ -156,8 +137,7 @@ const availableConnectors: Connector[] = [
     id: "linear",
     name: "Linear",
     description: "Issue tracking and project management",
-    icon: Database,
-    color: "#5E6AD2",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Linear_2022_logo.svg/1200px-Linear_2022_logo.svg.png",
     status: "disconnected",
     category: "development",
   },
@@ -178,24 +158,17 @@ function ConnectorCard({ connector, isAvailable = false }: { connector: Connecto
     error: "text-red-500",
   }[connector.status]
 
-  const statusLabel = {
-    connected: "Connected",
-    disconnected: "Not connected",
-    syncing: "Syncing",
-    error: "Error",
-  }[connector.status]
-
   return (
     <Card className="group hover:shadow-md transition-all">
       <CardContent className="p-4">
         <div className="flex items-start gap-4">
           <div 
-            className="size-12 rounded-xl flex items-center justify-center shrink-0"
-            style={{ backgroundColor: `${connector.color}15` }}
+            className="size-12 rounded-xl flex items-center justify-center shrink-0 bg-muted/50 p-2"
           >
-            <connector.icon 
-              className="size-6" 
-              style={{ color: connector.color }} 
+            <img 
+              src={connector.logo} 
+              alt={connector.name}
+              className="size-8 object-contain"
             />
           </div>
 

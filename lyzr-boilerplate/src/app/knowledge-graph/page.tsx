@@ -6,14 +6,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { 
   Search, 
   ZoomIn, 
   ZoomOut, 
   Maximize2, 
   RefreshCw,
-  Filter,
   Download,
   Users,
   FileText,
@@ -25,40 +23,49 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-interface Node {
+interface GraphNode {
   id: string
   label: string
   type: "person" | "document" | "topic" | "team" | "project"
   connections: number
-  x: number
-  y: number
 }
 
-interface Edge {
-  from: string
-  to: string
-  type: "authored" | "mentions" | "related" | "member_of"
-}
-
-const mockNodes: Node[] = [
-  { id: "1", label: "Product Roadmap 2025", type: "document", connections: 12, x: 50, y: 30 },
-  { id: "2", label: "Sarah Chen", type: "person", connections: 24, x: 30, y: 50 },
-  { id: "3", label: "AI Strategy", type: "topic", connections: 18, x: 70, y: 45 },
-  { id: "4", label: "Engineering Team", type: "team", connections: 15, x: 25, y: 70 },
-  { id: "5", label: "Project Atlas", type: "project", connections: 8, x: 60, y: 65 },
-  { id: "6", label: "John Smith", type: "person", connections: 16, x: 45, y: 55 },
-  { id: "7", label: "Q4 Planning", type: "document", connections: 9, x: 75, y: 25 },
-  { id: "8", label: "Machine Learning", type: "topic", connections: 22, x: 55, y: 40 },
-  { id: "9", label: "Design Team", type: "team", connections: 11, x: 80, y: 60 },
-  { id: "10", label: "Revenue Goals", type: "topic", connections: 7, x: 35, y: 35 },
+const mockNodes: GraphNode[] = [
+  { id: "1", label: "Product Roadmap 2025", type: "document", connections: 12 },
+  { id: "2", label: "Sarah Chen", type: "person", connections: 24 },
+  { id: "3", label: "AI Strategy", type: "topic", connections: 18 },
+  { id: "4", label: "Engineering Team", type: "team", connections: 15 },
+  { id: "5", label: "Project Atlas", type: "project", connections: 8 },
+  { id: "6", label: "John Smith", type: "person", connections: 16 },
+  { id: "7", label: "Q4 Planning", type: "document", connections: 9 },
+  { id: "8", label: "Machine Learning", type: "topic", connections: 22 },
+  { id: "9", label: "Design Team", type: "team", connections: 11 },
+  { id: "10", label: "Revenue Goals", type: "topic", connections: 7 },
 ]
 
-const nodeColors = {
-  person: { bg: "bg-blue-500", text: "text-blue-500", light: "bg-blue-500/20" },
-  document: { bg: "bg-green-500", text: "text-green-500", light: "bg-green-500/20" },
-  topic: { bg: "bg-purple-500", text: "text-purple-500", light: "bg-purple-500/20" },
-  team: { bg: "bg-orange-500", text: "text-orange-500", light: "bg-orange-500/20" },
-  project: { bg: "bg-pink-500", text: "text-pink-500", light: "bg-pink-500/20" },
+const mockRelationships = [
+  { id: "r1", from: "1", to: "2", caption: "authored by" },
+  { id: "r2", from: "1", to: "3", caption: "related to" },
+  { id: "r3", from: "1", to: "8", caption: "mentions" },
+  { id: "r4", from: "2", to: "4", caption: "member of" },
+  { id: "r5", from: "2", to: "6", caption: "works with" },
+  { id: "r6", from: "3", to: "5", caption: "part of" },
+  { id: "r7", from: "3", to: "7", caption: "mentioned in" },
+  { id: "r8", from: "3", to: "8", caption: "related to" },
+  { id: "r9", from: "4", to: "6", caption: "includes" },
+  { id: "r10", from: "5", to: "9", caption: "involves" },
+  { id: "r11", from: "6", to: "8", caption: "expert in" },
+  { id: "r12", from: "7", to: "10", caption: "discusses" },
+  { id: "r13", from: "8", to: "10", caption: "impacts" },
+  { id: "r14", from: "9", to: "5", caption: "supports" },
+]
+
+const nodeColors: Record<string, { bg: string; text: string; light: string; hex: string }> = {
+  person: { bg: "bg-blue-500", text: "text-blue-500", light: "bg-blue-500/20", hex: "#3B82F6" },
+  document: { bg: "bg-green-500", text: "text-green-500", light: "bg-green-500/20", hex: "#22C55E" },
+  topic: { bg: "bg-purple-500", text: "text-purple-500", light: "bg-purple-500/20", hex: "#A855F7" },
+  team: { bg: "bg-orange-500", text: "text-orange-500", light: "bg-orange-500/20", hex: "#F97316" },
+  project: { bg: "bg-pink-500", text: "text-pink-500", light: "bg-pink-500/20", hex: "#EC4899" },
 }
 
 const nodeIcons = {
@@ -69,125 +76,94 @@ const nodeIcons = {
   project: CircleDot,
 }
 
-const staticEdges: Array<{ from: string; to: string }> = [
-  { from: "1", to: "2" },
-  { from: "1", to: "3" },
-  { from: "1", to: "8" },
-  { from: "2", to: "4" },
-  { from: "2", to: "6" },
-  { from: "3", to: "5" },
-  { from: "3", to: "7" },
-  { from: "3", to: "8" },
-  { from: "4", to: "6" },
-  { from: "5", to: "9" },
-  { from: "6", to: "8" },
-  { from: "7", to: "10" },
-  { from: "8", to: "10" },
-  { from: "9", to: "5" },
-]
-
-function GraphVisualization({ nodes }: { nodes: Node[] }) {
-  const [hoveredNode, setHoveredNode] = React.useState<string | null>(null)
-  const [selectedNode, setSelectedNode] = React.useState<string | null>(null)
+function Neo4jGraph({ nodes, relationships }: { nodes: GraphNode[]; relationships: typeof mockRelationships }) {
+  const containerRef = React.useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = React.useState(false)
+  const [NvlComponent, setNvlComponent] = React.useState<React.ComponentType<any> | null>(null)
+  const [hoveredNode, setHoveredNode] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     setMounted(true)
+    import('@neo4j-nvl/react').then((module) => {
+      setNvlComponent(() => module.InteractiveNvlWrapper)
+    }).catch((err) => {
+      console.error('Failed to load Neo4j NVL:', err)
+    })
   }, [])
 
-  const nodeMap = React.useMemo(() => {
-    return nodes.reduce((acc, node) => {
-      acc[node.id] = node
-      return acc
-    }, {} as Record<string, Node>)
+  const nvlNodes = React.useMemo(() => {
+    return nodes.map((node) => ({
+      id: node.id,
+      size: 30 + (node.connections * 1.5),
+      color: nodeColors[node.type]?.hex || "#888",
+      captions: [{ value: node.label }],
+    }))
   }, [nodes])
+
+  const nvlRels = React.useMemo(() => {
+    return relationships.map((rel) => ({
+      id: rel.id,
+      from: rel.from,
+      to: rel.to,
+      captions: [{ value: rel.caption }],
+    }))
+  }, [relationships])
+
+  const mouseEventCallbacks = React.useMemo(() => ({
+    onHover: (element: any) => {
+      if (element?.id) {
+        setHoveredNode(element.id)
+      }
+    },
+    onNodeClick: (node: any) => {
+      console.log('Clicked node:', node)
+    },
+  }), [])
+
+  if (!mounted) {
+    return (
+      <div className="w-full h-[500px] bg-muted/30 rounded-xl border border-border flex items-center justify-center">
+        <div className="text-muted-foreground">Loading graph...</div>
+      </div>
+    )
+  }
+
+  if (!NvlComponent) {
+    return (
+      <div className="w-full h-[500px] bg-muted/30 rounded-xl border border-border flex items-center justify-center">
+        <div className="text-muted-foreground">Initializing Neo4j visualization...</div>
+      </div>
+    )
+  }
 
   return (
     <div className="relative w-full h-[500px] bg-muted/30 rounded-xl border border-border overflow-hidden">
-      <svg className="absolute inset-0 w-full h-full">
-        {mounted && staticEdges.map((edge) => {
-          const fromNode = nodeMap[edge.from]
-          const toNode = nodeMap[edge.to]
-          if (!fromNode || !toNode) return null
-          return (
-            <line
-              key={`${edge.from}-${edge.to}`}
-              x1={`${fromNode.x}%`}
-              y1={`${fromNode.y}%`}
-              x2={`${toNode.x}%`}
-              y2={`${toNode.y}%`}
-              stroke="currentColor"
-              strokeWidth="1"
-              className="text-border"
-              strokeOpacity={hoveredNode === edge.from || hoveredNode === edge.to ? 0.6 : 0.2}
-            />
-          )
-        })}
-      </svg>
-
-      {nodes.map((node) => {
-        const Icon = nodeIcons[node.type]
-        const colors = nodeColors[node.type]
-        const isHovered = hoveredNode === node.id
-        const isSelected = selectedNode === node.id
-
-        return (
-          <div
-            key={node.id}
-            className={cn(
-              "absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-200",
-              isHovered && "scale-110 z-10",
-              isSelected && "z-20"
-            )}
-            style={{ left: `${node.x}%`, top: `${node.y}%` }}
-            onMouseEnter={() => setHoveredNode(node.id)}
-            onMouseLeave={() => setHoveredNode(null)}
-            onClick={() => setSelectedNode(selectedNode === node.id ? null : node.id)}
-          >
-            <div className={cn(
-              "flex flex-col items-center gap-1",
-            )}>
-              <div className={cn(
-                "size-10 rounded-full flex items-center justify-center shadow-lg transition-all",
-                colors.bg,
-                isSelected && "ring-4 ring-primary/50"
-              )}>
-                <Icon className="size-5 text-white" />
-              </div>
-              <div className={cn(
-                "px-2 py-0.5 rounded-md text-xs font-medium whitespace-nowrap transition-all",
-                colors.light,
-                colors.text,
-                isHovered && "bg-card shadow-md"
-              )}>
-                {node.label}
-              </div>
-              {(isHovered || isSelected) && (
-                <div className="absolute top-full mt-1 px-2 py-1 bg-card border border-border rounded-md shadow-lg text-xs text-muted-foreground whitespace-nowrap">
-                  {node.connections} connections
-                </div>
-              )}
-            </div>
+      <NvlComponent
+        nodes={nvlNodes}
+        rels={nvlRels}
+        mouseEventCallbacks={mouseEventCallbacks}
+        nvlOptions={{
+          allowDynamicMinZoom: true,
+          disablePan: false,
+          disableZoom: false,
+          layout: 'forceDirected',
+          relationshipThreshold: 0.55,
+        }}
+        style={{ width: '100%', height: '100%' }}
+      />
+      <div className="absolute bottom-4 left-4 flex items-center gap-4 bg-card/90 backdrop-blur-sm px-3 py-2 rounded-lg border border-border">
+        {Object.entries(nodeColors).map(([type, colors]) => (
+          <div key={type} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <div className={cn("size-3 rounded-full", colors.bg)} />
+            <span className="capitalize">{type}</span>
           </div>
-        )
-      })}
-
-      <div className="absolute bottom-4 left-4 flex items-center gap-4">
-        {Object.entries(nodeColors).map(([type, colors]) => {
-          const Icon = nodeIcons[type as keyof typeof nodeIcons]
-          return (
-            <div key={type} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <div className={cn("size-3 rounded-full", colors.bg)} />
-              <span className="capitalize">{type}</span>
-            </div>
-          )
-        })}
+        ))}
       </div>
     </div>
   )
 }
 
-function EntityCard({ node }: { node: Node }) {
+function EntityCard({ node }: { node: GraphNode }) {
   const Icon = nodeIcons[node.type]
   const colors = nodeColors[node.type]
 
@@ -217,9 +193,15 @@ export default function KnowledgeGraphPage() {
     return matchesSearch && matchesFilter
   })
 
+  const filteredRelationships = mockRelationships.filter(rel => {
+    const fromNode = filteredNodes.find(n => n.id === rel.from)
+    const toNode = filteredNodes.find(n => n.id === rel.to)
+    return fromNode && toNode
+  })
+
   const stats = {
     entities: mockNodes.length,
-    connections: mockNodes.reduce((sum, n) => sum + n.connections, 0) / 2,
+    connections: mockRelationships.length,
     documents: mockNodes.filter(n => n.type === "document").length,
     people: mockNodes.filter(n => n.type === "person").length,
   }
@@ -249,7 +231,7 @@ export default function KnowledgeGraphPage() {
                   <Link2 className="size-5 text-blue-500" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">{Math.round(stats.connections)}</p>
+                  <p className="text-2xl font-bold">{stats.connections}</p>
                   <p className="text-sm text-muted-foreground">Connections</p>
                 </div>
               </div>
@@ -346,7 +328,7 @@ export default function KnowledgeGraphPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <GraphVisualization nodes={filteredNodes} />
+                <Neo4jGraph nodes={filteredNodes} relationships={filteredRelationships} />
               </CardContent>
             </Card>
           </div>

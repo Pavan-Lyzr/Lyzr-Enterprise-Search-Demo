@@ -2,27 +2,13 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import {
-  FileText,
-  MessageSquare,
-  Cloud,
-  Database,
-  Globe,
-  Mail,
-  Calendar,
-  FolderOpen,
-  BookOpen,
-  Users,
-  Briefcase,
-  type LucideIcon,
-} from "lucide-react"
+import { Plus } from "lucide-react"
+import Image from "next/image"
 
 export interface SourceConfig {
   id: string
   name: string
-  icon: LucideIcon
-  color: string
-  bgColor: string
+  logo: string
   count?: number
 }
 
@@ -30,58 +16,42 @@ export const defaultSources: SourceConfig[] = [
   {
     id: "confluence",
     name: "Confluence",
-    icon: BookOpen,
-    color: "text-blue-600",
-    bgColor: "bg-blue-100",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Atlassian_Confluence_2017_logo_%28cropped%29.svg/1200px-Atlassian_Confluence_2017_logo_%28cropped%29.svg.png",
   },
   {
     id: "slack",
     name: "Slack",
-    icon: MessageSquare,
-    color: "text-purple-600",
-    bgColor: "bg-purple-100",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Slack_icon_2019.svg/2048px-Slack_icon_2019.svg.png",
   },
   {
     id: "drive",
     name: "Google Drive",
-    icon: Cloud,
-    color: "text-yellow-600",
-    bgColor: "bg-yellow-100",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Google_Drive_icon_%282020%29.svg/1147px-Google_Drive_icon_%282020%29.svg.png",
   },
   {
     id: "notion",
     name: "Notion",
-    icon: FileText,
-    color: "text-gray-800",
-    bgColor: "bg-gray-100",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Notion-logo.svg/2048px-Notion-logo.svg.png",
   },
   {
     id: "github",
     name: "GitHub",
-    icon: Database,
-    color: "text-gray-700",
-    bgColor: "bg-gray-100",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Octicons-mark-github.svg/1024px-Octicons-mark-github.svg.png",
   },
   {
     id: "jira",
     name: "Jira",
-    icon: Briefcase,
-    color: "text-blue-500",
-    bgColor: "bg-blue-100",
+    logo: "https://cdn.worldvectorlogo.com/logos/jira-1.svg",
   },
   {
     id: "gmail",
     name: "Gmail",
-    icon: Mail,
-    color: "text-red-500",
-    bgColor: "bg-red-100",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Gmail_icon_%282020%29.svg/1200px-Gmail_icon_%282020%29.svg.png",
   },
   {
     id: "calendar",
     name: "Calendar",
-    icon: Calendar,
-    color: "text-green-600",
-    bgColor: "bg-green-100",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Google_Calendar_icon_%282020%29.svg/2048px-Google_Calendar_icon_%282020%29.svg.png",
   },
 ]
 
@@ -100,16 +70,15 @@ export function SourceIcon({
   onClick,
   className,
 }: SourceIconProps) {
-  const Icon = source.icon
   const sizeClasses = {
     sm: "size-8",
     md: "size-12",
     lg: "size-16",
   }
   const iconSizes = {
-    sm: "size-4",
-    md: "size-6",
-    lg: "size-8",
+    sm: 16,
+    md: 24,
+    lg: 32,
   }
 
   return (
@@ -122,13 +91,18 @@ export function SourceIcon({
     >
       <div
         className={cn(
-          "flex items-center justify-center rounded-xl transition-all",
+          "flex items-center justify-center rounded-xl transition-all bg-muted/50",
           "group-hover:scale-110 group-hover:shadow-md",
-          source.bgColor,
           sizeClasses[size]
         )}
       >
-        <Icon className={cn(source.color, iconSizes[size])} />
+        <img 
+          src={source.logo} 
+          alt={source.name}
+          width={iconSizes[size]}
+          height={iconSizes[size]}
+          className="object-contain"
+        />
       </div>
       {showLabel && (
         <span className="text-xs text-muted-foreground truncate max-w-[60px] text-center">
@@ -142,23 +116,53 @@ export function SourceIcon({
 interface QuickSourcesProps {
   sources?: SourceConfig[]
   onSourceClick?: (source: SourceConfig) => void
+  onAddClick?: () => void
+  showAddButton?: boolean
+  showLabel?: boolean
   className?: string
 }
 
 export function QuickSources({
   sources = defaultSources.slice(0, 8),
   onSourceClick,
+  onAddClick,
+  showAddButton = true,
+  showLabel = true,
   className,
 }: QuickSourcesProps) {
   return (
-    <div className={cn("flex items-center justify-center gap-4 flex-wrap", className)}>
-      {sources.map((source) => (
-        <SourceIcon
-          key={source.id}
-          source={source}
-          onClick={() => onSourceClick?.(source)}
-        />
-      ))}
+    <div className={cn("space-y-3", className)}>
+      {showLabel && (
+        <p className="text-sm text-muted-foreground text-center">Connected sources</p>
+      )}
+      <div className="flex items-center justify-center gap-4 flex-wrap">
+        {sources.map((source) => (
+          <SourceIcon
+            key={source.id}
+            source={source}
+            onClick={() => onSourceClick?.(source)}
+          />
+        ))}
+        {showAddButton && (
+          <div
+            className="flex flex-col items-center gap-1.5 cursor-pointer group"
+            onClick={onAddClick}
+          >
+            <div
+              className={cn(
+                "size-12 flex items-center justify-center rounded-xl transition-all",
+                "bg-muted/50 border-2 border-dashed border-muted-foreground/30",
+                "group-hover:scale-110 group-hover:border-primary group-hover:bg-primary/5"
+              )}
+            >
+              <Plus className="size-5 text-muted-foreground group-hover:text-primary transition-colors" />
+            </div>
+            <span className="text-xs text-muted-foreground truncate max-w-[60px] text-center">
+              Add more
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

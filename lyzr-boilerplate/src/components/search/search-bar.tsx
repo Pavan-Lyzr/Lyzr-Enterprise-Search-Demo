@@ -2,9 +2,8 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { Search, MessageCircle, Sparkles } from "lucide-react"
+import { Search, MessageCircle, ArrowUp } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 interface SearchBarProps {
   defaultValue?: string
@@ -47,8 +46,7 @@ export function SearchBar({
     }
   }
 
-  const handleModeChange = (value: string) => {
-    const newMode = value as "search" | "chat"
+  const handleModeChange = (newMode: "search" | "chat") => {
     setCurrentMode(newMode)
     onModeChange?.(newMode)
   }
@@ -60,26 +58,13 @@ export function SearchBar({
       <form onSubmit={handleSubmit}>
         <div
           className={cn(
-            "relative flex items-center bg-card border border-border rounded-2xl shadow-lg transition-all",
+            "relative flex flex-col bg-card border border-border rounded-2xl shadow-lg transition-all",
             "hover:shadow-xl hover:border-primary/30",
             "focus-within:shadow-xl focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10",
             isLarge ? "px-4 py-3" : "px-3 py-2"
           )}
         >
-          <Tabs value={currentMode} onValueChange={handleModeChange} className="shrink-0">
-            <TabsList className="h-9 bg-muted/50">
-              <TabsTrigger value="search" className="gap-1.5 text-xs px-3">
-                <Search className="size-3.5" />
-                Search
-              </TabsTrigger>
-              <TabsTrigger value="chat" className="gap-1.5 text-xs px-3">
-                <MessageCircle className="size-3.5" />
-                Chat
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          <div className="flex-1 flex items-center ml-3">
+          <div className="flex items-center">
             <input
               ref={inputRef}
               type="text"
@@ -97,22 +82,44 @@ export function SearchBar({
             />
           </div>
 
-          <div className="flex items-center gap-2 ml-3 shrink-0">
-            <div className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground">
-              <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px] font-medium">
-                {currentMode === "chat" ? "Shift" : ""}
-              </kbd>
-              {currentMode === "chat" && <span>+</span>}
-              <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px] font-medium">Enter</kbd>
+          <div className="flex items-center justify-between mt-2 pt-2 border-t border-border/50">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => handleModeChange("search")}
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all",
+                  currentMode === "search"
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-muted"
+                )}
+              >
+                <Search className="size-3.5" />
+                Search
+              </button>
+              <button
+                type="button"
+                onClick={() => handleModeChange("chat")}
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all",
+                  currentMode === "chat"
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-muted"
+                )}
+              >
+                <MessageCircle className="size-3.5" />
+                Chat
+              </button>
             </div>
+
             <button
               type="submit"
               className={cn(
-                "flex items-center justify-center rounded-xl bg-gradient-to-r from-[#603BFC] to-[#A94FA1] text-white transition-all hover:opacity-90",
-                isLarge ? "size-10" : "size-8"
+                "flex items-center justify-center rounded-lg bg-gradient-to-r from-[#603BFC] to-[#A94FA1] text-white transition-all hover:opacity-90",
+                "size-8"
               )}
             >
-              <Sparkles className={isLarge ? "size-5" : "size-4"} />
+              <ArrowUp className="size-4" />
             </button>
           </div>
         </div>
