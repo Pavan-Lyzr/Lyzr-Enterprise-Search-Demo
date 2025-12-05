@@ -22,27 +22,29 @@ Build a Glean-like enterprise search where:
 ## Key Features Implemented
 
 ### Pages
-- **Home (/)**: Greeting, centered search bar, connector logos with "Connected sources" label and "Add more" button, stats cards
+- **Home (/)**: Personalized greeting ("Good afternoon, Vidur"), search bar with external search toggle, connected sources with green status dots, "Continue where you left off" section with recent search cards
 - **Search (/search)**: Full layout with search bar, filters, AI answer panel with Streamdown, results, source sidebar
-- **Connectors (/connectors)**: Data source configuration with actual app logos, sync status, documents indexed
-- **Knowledge Graph (/knowledge-graph)**: Interactive Neo4j NVL visualization with force-directed graph layout
+- **Connectors (/connectors)**: Data source configuration with actual app logos (including Linear, MS Teams, SharePoint), sync status, documents indexed
+- **Knowledge Graph (/knowledge-graph)**: Full-page interactive Neo4j NVL visualization with force-directed graph, filters, and comprehensive document listing below
 
 ### Layout Components (src/components/layout/)
 - **AppShell**: Main layout wrapper with sidebar and header
-- **Sidebar**: Collapsible navigation with Home, Search, Connectors, Knowledge Graph, Settings
+- **Sidebar**: Collapsible navigation with Home, Search, Connectors, Knowledge Graph, expandable History section with recent searches, Settings
 - **Header**: Top bar with title, help, notifications, user menu
+- **Branding**: Lyzr logo + "Enterprise Search" text
 
 ### Search Components (src/components/search/)
-- **SearchBar**: Clean input with Search/Chat toggle at bottom-left, arrow send button at bottom-right
+- **SearchBar**: Clean input with Search/Chat toggle at bottom-left, external search toggle (globe icon), arrow send button at bottom-right
 - **AnswerPanel**: Streaming AI answer with Streamdown markdown rendering + source citations
 - **ResultCards**: Document, Person, Message card variants
 - **FiltersBar**: Dropdown filters (Anytime, Who from, All types, My history)
 - **SourceFiltersSidebar**: Source list with icons, counts, checkbox filters
-- **QuickSources**: Connector logos grid with "Connected sources" label and "Add more" button
+- **QuickSources**: Connector logos grid with green connection status dots, "Connected sources" label, "Add more" button
 
 ### Connector Logos
 Using official logos from Wikipedia/CDN:
 - Slack, Confluence, Google Drive, Notion, GitHub, Jira, Gmail, Calendar
+- Linear, Microsoft Teams, SharePoint, Dropbox
 
 ### Hooks (src/hooks/)
 - **useAgenticSearch**: Mock streaming search with session context for future Lyzr API integration
@@ -51,6 +53,7 @@ Using official logos from Wikipedia/CDN:
 - **Brand Colors**: Purple gradient (#603BFC to #A94FA1)
 - **Font**: Switzer
 - **Theme**: Light mode with shadcn/ui theming
+- **Branding**: Lyzr logo with "Enterprise Search" text
 
 ## Development
 - Development server on port 5000
@@ -75,9 +78,11 @@ Using official logos from Wikipedia/CDN:
 - Add user authentication
 
 ## Recent Changes (December 5, 2025)
-- Integrated Neo4j NVL library for interactive knowledge graph visualization
-- Updated all connector icons to use actual app logos (Slack, Confluence, Drive, etc.)
-- Added "Connected sources" label and "Add more" button on home page
-- Redesigned search bar: moved Search/Chat toggle to bottom-left, added arrow send button
-- Removed keyboard hint (Enter/Shift+Enter) from search bar
-- Fixed hydration issues with client-side rendering
+- Updated sidebar branding: Lyzr logo + "Enterprise Search" text (removed gradient icon)
+- Added expandable History section in sidebar with previous searches/chats and "View all" button
+- Personalized home page greeting to "Good afternoon, Vidur" (time-based)
+- Replaced 3-section stats with "Continue where you left off" showing recent search cards
+- Added green dot indicators on connected sources
+- Added external search toggle (globe icon) in search bar next to send button
+- Updated connector logos for Linear, MS Teams, SharePoint with provided URLs
+- Redesigned Knowledge Graph: removed 4 stat cards, improved visualization with more nodes (Employee Satisfaction, Work-Life Balance, Remote Work, etc.), added comprehensive document list below graph
