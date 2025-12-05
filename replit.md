@@ -16,15 +16,16 @@ Build a Glean-like enterprise search where:
 - **UI Components**: shadcn/ui with Radix UI primitives (45+ components)
 - **Icons**: Lucide React
 - **Markdown Streaming**: Vercel Streamdown
+- **Knowledge Graph**: Neo4j NVL (@neo4j-nvl/react, @neo4j-nvl/base)
 - **Build Tool**: Turbopack
 
 ## Key Features Implemented
 
 ### Pages
-- **Home (/)**: Greeting, centered search bar, quick source icons, stats cards (Recent Searches, Trending Topics, Quick Stats)
+- **Home (/)**: Greeting, centered search bar, connector logos with "Connected sources" label and "Add more" button, stats cards
 - **Search (/search)**: Full layout with search bar, filters, AI answer panel with Streamdown, results, source sidebar
-- **Connectors (/connectors)**: Data source configuration with connected/available connectors, sync status, documents indexed
-- **Knowledge Graph (/knowledge-graph)**: Interactive visualization of entities, connections, filtering by type
+- **Connectors (/connectors)**: Data source configuration with actual app logos, sync status, documents indexed
+- **Knowledge Graph (/knowledge-graph)**: Interactive Neo4j NVL visualization with force-directed graph layout
 
 ### Layout Components (src/components/layout/)
 - **AppShell**: Main layout wrapper with sidebar and header
@@ -32,13 +33,16 @@ Build a Glean-like enterprise search where:
 - **Header**: Top bar with title, help, notifications, user menu
 
 ### Search Components (src/components/search/)
-- **SearchBar**: Search/Chat toggle with Command input
+- **SearchBar**: Clean input with Search/Chat toggle at bottom-left, arrow send button at bottom-right
 - **AnswerPanel**: Streaming AI answer with Streamdown markdown rendering + source citations
 - **ResultCards**: Document, Person, Message card variants
 - **FiltersBar**: Dropdown filters (Anytime, Who from, All types, My history)
 - **SourceFiltersSidebar**: Source list with icons, counts, checkbox filters
-- **FollowUps**: Follow-up input + suggested questions
-- **QuickSources**: Source icon grid for quick access
+- **QuickSources**: Connector logos grid with "Connected sources" label and "Add more" button
+
+### Connector Logos
+Using official logos from Wikipedia/CDN:
+- Slack, Confluence, Google Drive, Notion, GitHub, Jira, Gmail, Calendar
 
 ### Hooks (src/hooks/)
 - **useAgenticSearch**: Mock streaming search with session context for future Lyzr API integration
@@ -66,15 +70,14 @@ Build a Glean-like enterprise search where:
 ## Next Steps
 - Connect to Lyzr backend API for real search
 - Add agent routing based on query type
-- Integrate real knowledge graph data
+- Integrate real knowledge graph data from Neo4j database
 - Add real connector OAuth flows
 - Add user authentication
 
 ## Recent Changes (December 5, 2025)
-- Redesigned homepage with proper sidebar and header layout
-- Removed purple container from homepage for cleaner design
-- Added Connectors page for data source management
-- Added Knowledge Graph page with interactive visualization
-- Integrated Vercel Streamdown for proper markdown streaming in AI answers
-- Created shared layout components (AppShell, Sidebar, Header)
+- Integrated Neo4j NVL library for interactive knowledge graph visualization
+- Updated all connector icons to use actual app logos (Slack, Confluence, Drive, etc.)
+- Added "Connected sources" label and "Add more" button on home page
+- Redesigned search bar: moved Search/Chat toggle to bottom-left, added arrow send button
+- Removed keyboard hint (Enter/Shift+Enter) from search bar
 - Fixed hydration issues with client-side rendering
