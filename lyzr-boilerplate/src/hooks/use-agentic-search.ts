@@ -36,14 +36,23 @@ export interface FollowUpQuestion {
   text: string
 }
 
+export interface SourceDocument {
+  id: string
+  title: string
+  snippet: string
+  author?: string
+  timestamp?: string
+  url?: string
+}
+
 export interface SourceSearchStep {
   id: string
   source: string
   sourceIcon: string
   status: "searching" | "found" | "done"
   message: string
-  summary?: string
   documentsFound?: number
+  documents?: SourceDocument[]
   isExpanded?: boolean
 }
 
@@ -64,7 +73,6 @@ const sourceLogos: Record<string, string> = {
   Slack: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Slack_icon_2019.svg/2048px-Slack_icon_2019.svg.png",
   Confluence: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Atlassian_Confluence_2017_logo_%28cropped%29.svg/1200px-Atlassian_Confluence_2017_logo_%28cropped%29.svg.png",
   "Google Drive": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Google_Drive_icon_%282020%29.svg/1147px-Google_Drive_icon_%282020%29.svg.png",
-  "Google Sheets": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Google_Sheets_logo_%282014-2020%29.svg/1498px-Google_Sheets_logo_%282014-2020%29.svg.png",
   Notion: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Notion-logo.svg/2048px-Notion-logo.svg.png",
   GitHub: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Octicons-mark-github.svg/1024px-Octicons-mark-github.svg.png",
   Jira: "https://cdn.worldvectorlogo.com/logos/jira-1.svg",
@@ -117,8 +125,8 @@ const creditCalculatorCitations: Citation[] = [
   { 
     id: "3", 
     title: "Credit Calculator Spreadsheet", 
-    source: "Google Sheets", 
-    sourceIcon: sourceLogos["Google Sheets"],
+    source: "Google Drive", 
+    sourceIcon: sourceLogos["Google Drive"],
     author: "Manoj",
     timestamp: "10 days ago",
     url: "#" 
@@ -172,8 +180,8 @@ const creditCalculatorResults: SearchResult[] = [
     type: "document",
     title: "Credit Calculator Spreadsheet",
     snippet: "Interactive calculator for estimating credit costs. Enter your projected usage in column B, select your plan tier in column C, and see the calculated cost in column D...",
-    source: "Google Sheets",
-    sourceIcon: sourceLogos["Google Sheets"],
+    source: "Google Drive",
+    sourceIcon: sourceLogos["Google Drive"],
     author: { name: "Manoj" },
     updatedAt: "10 days ago",
     tags: ["Calculator", "Pricing"],
@@ -210,11 +218,39 @@ const creditCalculatorFollowUps: FollowUpQuestion[] = [
   { id: "3", text: "When will the dashboard integration be complete?" },
 ]
 
-const searchStepsConfig = [
-  { source: "Slack", icon: sourceLogos.Slack, docs: 3, summary: "Found pricing discussions in #product-pricing channel" },
-  { source: "Notion", icon: sourceLogos.Notion, docs: 1, summary: "Credit Calculation Logic documentation found" },
-  { source: "Google Drive", icon: sourceLogos["Google Drive"], docs: 1, summary: "Credit Calculator Spreadsheet by Manoj" },
-  { source: "Confluence", icon: sourceLogos.Confluence, docs: 0, summary: "" },
+const searchStepsConfig: {
+  source: string
+  icon: string
+  docs: SourceDocument[]
+}[] = [
+  { 
+    source: "Slack", 
+    icon: sourceLogos.Slack, 
+    docs: [
+      { id: "s1", title: "Credit pricing discussion", snippet: "Hey team, I've finalized the new credit calculation logic. The formula now includes tiered discounts based on usage volume...", author: "Siva", timestamp: "2 weeks ago" },
+      { id: "s2", title: "Calculator tool announcement", snippet: "Built the calculator! Check it out here. It pulls the latest rates from our pricing API and shows real-time estimates...", author: "Jeremy", timestamp: "5 days ago" },
+      { id: "s3", title: "Dashboard integration update", snippet: "I'm now integrating Jeremy's calculator into the main dashboard. Planning to add real-time usage tracking...", author: "Vidur", timestamp: "2 days ago" },
+    ]
+  },
+  { 
+    source: "Notion", 
+    icon: sourceLogos.Notion, 
+    docs: [
+      { id: "n1", title: "Credit Calculation Logic", snippet: "This document outlines the credit calculation formula: Base Rate × Usage Units × (1 - Volume Discount). Volume discounts apply at different tiers...", author: "Siva", timestamp: "2 weeks ago" },
+    ]
+  },
+  { 
+    source: "Google Drive", 
+    icon: sourceLogos["Google Drive"], 
+    docs: [
+      { id: "g1", title: "Credit Calculator Spreadsheet", snippet: "Interactive calculator for estimating credit costs. Enter your projected usage in column B, select your plan tier in column C...", author: "Manoj", timestamp: "10 days ago" },
+    ]
+  },
+  { 
+    source: "Confluence", 
+    icon: sourceLogos.Confluence, 
+    docs: []
+  },
 ]
 
 export function useAgenticSearch() {
@@ -231,11 +267,14 @@ export function useAgenticSearch() {
     error: null,
   })
 
+  const searchIdRef = React.useRef(0)
+
   const search = React.useCallback(async (query: string) => {
     if (!query.trim()) return
+    
+    const currentSearchId = ++searchIdRef.current
 
-    setState((prev) => ({
-      ...prev,
+    setState({
       query,
       answer: "",
       citations: [],
@@ -246,47 +285,51 @@ export function useAgenticSearch() {
       isLoading: true,
       isSearchingSources: true,
       error: null,
-    }))
+    })
+
+    const steps: SourceSearchStep[] = []
 
     for (let i = 0; i < searchStepsConfig.length; i++) {
-      const step = searchStepsConfig[i]
+      if (searchIdRef.current !== currentSearchId) return
       
+      const config = searchStepsConfig[i]
+      
+      const newStep: SourceSearchStep = {
+        id: `search-${currentSearchId}-step-${i}`,
+        source: config.source,
+        sourceIcon: config.icon,
+        status: "searching",
+        message: `Searching ${config.source}...`,
+        documents: [],
+        isExpanded: false,
+      }
+      
+      steps.push(newStep)
       setState((prev) => ({
         ...prev,
-        searchSteps: [
-          ...prev.searchSteps,
-          {
-            id: `step-${i}`,
-            source: step.source,
-            sourceIcon: step.icon,
-            status: "searching",
-            message: `Searching ${step.source}...`,
-            summary: "",
-            isExpanded: false,
-          },
-        ],
+        searchSteps: [...steps],
       }))
 
       await new Promise((resolve) => setTimeout(resolve, 800))
+      if (searchIdRef.current !== currentSearchId) return
 
+      steps[i] = {
+        ...steps[i],
+        status: config.docs.length > 0 ? "found" : "done",
+        message: config.docs.length > 0 
+          ? `Found ${config.docs.length} result${config.docs.length === 1 ? '' : 's'}`
+          : "No results",
+        documentsFound: config.docs.length,
+        documents: config.docs,
+      }
+      
       setState((prev) => ({
         ...prev,
-        searchSteps: prev.searchSteps.map((s) =>
-          s.id === `step-${i}`
-            ? {
-                ...s,
-                status: step.docs > 0 ? "found" : "done",
-                message: step.docs > 0 
-                  ? `Found ${step.docs} result${step.docs === 1 ? '' : 's'}`
-                  : "No results",
-                summary: step.summary,
-                documentsFound: step.docs,
-              }
-            : s
-        ),
+        searchSteps: [...steps],
       }))
 
       await new Promise((resolve) => setTimeout(resolve, 500))
+      if (searchIdRef.current !== currentSearchId) return
     }
 
     setState((prev) => ({
@@ -332,6 +375,7 @@ export function useAgenticSearch() {
   }, [search])
 
   const reset = React.useCallback(() => {
+    searchIdRef.current++
     setState({
       query: "",
       answer: "",

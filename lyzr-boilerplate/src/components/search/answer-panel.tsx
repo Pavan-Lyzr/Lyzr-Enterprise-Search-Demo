@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Sparkles, Copy, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, CheckCircle2, Loader2, ChevronDown, ChevronRight, Search } from "lucide-react"
+import { Sparkles, Copy, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, CheckCircle2, Loader2, ChevronDown, ChevronRight, Search, User, Clock } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -16,14 +16,23 @@ interface Citation {
   timestamp?: string
 }
 
+interface SourceDocument {
+  id: string
+  title: string
+  snippet: string
+  author?: string
+  timestamp?: string
+  url?: string
+}
+
 interface SourceSearchStep {
   id: string
   source: string
   sourceIcon: string
   status: "searching" | "found" | "done"
   message: string
-  summary?: string
   documentsFound?: number
+  documents?: SourceDocument[]
   isExpanded?: boolean
 }
 
@@ -170,6 +179,44 @@ function FollowUpQuestions({ questions, onFollowUp }: { questions: FollowUpQuest
   )
 }
 
+function SourceDocumentItem({ doc, sourceIcon }: { doc: SourceDocument; sourceIcon: string }) {
+  return (
+    <div className="group cursor-pointer hover:bg-muted/50 rounded-lg p-3 -mx-3 transition-colors">
+      <div className="flex items-start gap-3">
+        <div className="size-8 rounded-lg bg-white shadow-sm flex items-center justify-center shrink-0 mt-0.5">
+          <img
+            src={sourceIcon}
+            alt=""
+            className="size-5 object-contain"
+          />
+        </div>
+        <div className="flex-1 min-w-0">
+          <h4 className="text-sm font-medium text-primary hover:underline cursor-pointer line-clamp-1">
+            {doc.title}
+          </h4>
+          <p className="text-sm text-foreground mt-1 line-clamp-2 leading-relaxed">
+            {doc.snippet}
+          </p>
+          <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+            {doc.author && (
+              <span className="flex items-center gap-1">
+                <User className="size-3" />
+                {doc.author}
+              </span>
+            )}
+            {doc.timestamp && (
+              <span className="flex items-center gap-1">
+                <Clock className="size-3" />
+                {doc.timestamp}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function AnswerPanel({
   answer,
   citations = [],
@@ -202,23 +249,23 @@ export function AnswerPanel({
 
       <div className="pl-11">
         {searchSteps.length > 0 && (
-          <div className="mb-4 space-y-1">
+          <div className="mb-6 space-y-1">
             {searchSteps.map((step) => (
-              <div key={step.id}>
+              <div key={step.id} className="border border-border rounded-lg overflow-hidden">
                 <button
                   onClick={() => onToggleStep?.(step.id)}
                   className={cn(
-                    "w-full flex items-center gap-3 p-2 rounded-lg transition-all",
-                    step.status === "searching" && "bg-muted/50",
+                    "w-full flex items-center gap-3 px-4 py-3 transition-all",
+                    step.status === "searching" && "bg-muted/30",
                     step.status === "found" && "bg-green-500/5 hover:bg-green-500/10",
-                    step.status === "done" && step.documentsFound === 0 && "bg-muted/30 opacity-60"
+                    step.status === "done" && step.documentsFound === 0 && "bg-muted/20 opacity-70"
                   )}
                 >
-                  <div className="size-6 rounded flex items-center justify-center bg-white shadow-sm shrink-0">
+                  <div className="size-8 rounded-lg flex items-center justify-center bg-white shadow-sm shrink-0">
                     <img
                       src={step.sourceIcon}
                       alt={step.source}
-                      className="size-4 object-contain"
+                      className="size-5 object-contain"
                     />
                   </div>
                   <span className="text-sm font-medium text-foreground">{step.source}</span>
@@ -228,26 +275,35 @@ export function AnswerPanel({
                   )}
                   {step.status === "found" && (
                     <>
-                      <span className="text-xs text-green-600 font-medium flex items-center gap-1">
-                        <CheckCircle2 className="size-3.5" />
+                      <span className="text-sm text-green-600 font-medium flex items-center gap-1.5">
+                        <CheckCircle2 className="size-4" />
                         {step.message}
                       </span>
-                      {step.summary && (
+                      {step.documents && step.documents.length > 0 && (
                         step.isExpanded ? (
-                          <ChevronDown className="size-4 text-muted-foreground" />
+                          <ChevronDown className="size-4 text-muted-foreground ml-1" />
                         ) : (
-                          <ChevronRight className="size-4 text-muted-foreground" />
+                          <ChevronRight className="size-4 text-muted-foreground ml-1" />
                         )
                       )}
                     </>
                   )}
                   {step.status === "done" && step.documentsFound === 0 && (
-                    <span className="text-xs text-muted-foreground">{step.message}</span>
+                    <span className="text-sm text-muted-foreground">{step.message}</span>
                   )}
                 </button>
-                {step.isExpanded && step.summary && (
-                  <div className="ml-11 mt-1 mb-2 px-3 py-2 bg-muted/30 rounded-lg">
-                    <p className="text-xs text-muted-foreground">{step.summary}</p>
+                
+                {step.isExpanded && step.documents && step.documents.length > 0 && (
+                  <div className="border-t border-border bg-muted/20 px-4 py-3">
+                    <div className="space-y-1">
+                      {step.documents.map((doc) => (
+                        <SourceDocumentItem 
+                          key={doc.id} 
+                          doc={doc} 
+                          sourceIcon={step.sourceIcon}
+                        />
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
