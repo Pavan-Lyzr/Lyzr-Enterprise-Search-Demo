@@ -69,32 +69,60 @@ const nodeIcons = {
   project: CircleDot,
 }
 
+const staticEdges: Array<{ from: string; to: string }> = [
+  { from: "1", to: "2" },
+  { from: "1", to: "3" },
+  { from: "1", to: "8" },
+  { from: "2", to: "4" },
+  { from: "2", to: "6" },
+  { from: "3", to: "5" },
+  { from: "3", to: "7" },
+  { from: "3", to: "8" },
+  { from: "4", to: "6" },
+  { from: "5", to: "9" },
+  { from: "6", to: "8" },
+  { from: "7", to: "10" },
+  { from: "8", to: "10" },
+  { from: "9", to: "5" },
+]
+
 function GraphVisualization({ nodes }: { nodes: Node[] }) {
   const [hoveredNode, setHoveredNode] = React.useState<string | null>(null)
   const [selectedNode, setSelectedNode] = React.useState<string | null>(null)
+  const [mounted, setMounted] = React.useState(false)
+
+  React.useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const nodeMap = React.useMemo(() => {
+    return nodes.reduce((acc, node) => {
+      acc[node.id] = node
+      return acc
+    }, {} as Record<string, Node>)
+  }, [nodes])
 
   return (
     <div className="relative w-full h-[500px] bg-muted/30 rounded-xl border border-border overflow-hidden">
       <svg className="absolute inset-0 w-full h-full">
-        {nodes.map((node, i) => 
-          nodes.slice(i + 1).map((otherNode) => {
-            const shouldConnect = Math.random() > 0.6
-            if (!shouldConnect) return null
-            return (
-              <line
-                key={`${node.id}-${otherNode.id}`}
-                x1={`${node.x}%`}
-                y1={`${node.y}%`}
-                x2={`${otherNode.x}%`}
-                y2={`${otherNode.y}%`}
-                stroke="currentColor"
-                strokeWidth="1"
-                className="text-border"
-                strokeOpacity={hoveredNode === node.id || hoveredNode === otherNode.id ? 0.6 : 0.2}
-              />
-            )
-          })
-        )}
+        {mounted && staticEdges.map((edge) => {
+          const fromNode = nodeMap[edge.from]
+          const toNode = nodeMap[edge.to]
+          if (!fromNode || !toNode) return null
+          return (
+            <line
+              key={`${edge.from}-${edge.to}`}
+              x1={`${fromNode.x}%`}
+              y1={`${fromNode.y}%`}
+              x2={`${toNode.x}%`}
+              y2={`${toNode.y}%`}
+              stroke="currentColor"
+              strokeWidth="1"
+              className="text-border"
+              strokeOpacity={hoveredNode === edge.from || hoveredNode === edge.to ? 0.6 : 0.2}
+            />
+          )
+        })}
       </svg>
 
       {nodes.map((node) => {

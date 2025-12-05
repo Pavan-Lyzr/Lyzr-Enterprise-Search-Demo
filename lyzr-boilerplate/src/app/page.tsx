@@ -36,7 +36,7 @@ export default function HomePage() {
   }, [])
 
   return (
-    <AppShell showHeader={false}>
+    <AppShell title="Home">
       <div className="flex-1 flex flex-col">
         <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
           <div className="w-full max-w-2xl mx-auto space-y-8">

@@ -15,17 +15,25 @@ Build a Glean-like enterprise search where:
 - **Styling**: Tailwind CSS v4
 - **UI Components**: shadcn/ui with Radix UI primitives (45+ components)
 - **Icons**: Lucide React
+- **Markdown Streaming**: Vercel Streamdown
 - **Build Tool**: Turbopack
 
 ## Key Features Implemented
 
 ### Pages
-- **Home (/)**: Time-based greeting, centered search bar with Search/Chat toggle, quick access source icons
-- **Search (/search)**: Full layout with left nav, search bar, filters, AI answer panel, results, source sidebar
+- **Home (/)**: Greeting, centered search bar, quick source icons, stats cards (Recent Searches, Trending Topics, Quick Stats)
+- **Search (/search)**: Full layout with search bar, filters, AI answer panel with Streamdown, results, source sidebar
+- **Connectors (/connectors)**: Data source configuration with connected/available connectors, sync status, documents indexed
+- **Knowledge Graph (/knowledge-graph)**: Interactive visualization of entities, connections, filtering by type
 
-### Components (src/components/search/)
+### Layout Components (src/components/layout/)
+- **AppShell**: Main layout wrapper with sidebar and header
+- **Sidebar**: Collapsible navigation with Home, Search, Connectors, Knowledge Graph, Settings
+- **Header**: Top bar with title, help, notifications, user menu
+
+### Search Components (src/components/search/)
 - **SearchBar**: Search/Chat toggle with Command input
-- **AnswerPanel**: Streaming AI answer with skeleton loading + source citations
+- **AnswerPanel**: Streaming AI answer with Streamdown markdown rendering + source citations
 - **ResultCards**: Document, Person, Message card variants
 - **FiltersBar**: Dropdown filters (Anytime, Who from, All types, My history)
 - **SourceFiltersSidebar**: Source list with icons, counts, checkbox filters
@@ -58,14 +66,15 @@ Build a Glean-like enterprise search where:
 ## Next Steps
 - Connect to Lyzr backend API for real search
 - Add agent routing based on query type
-- Integrate knowledge graph visualization
+- Integrate real knowledge graph data
+- Add real connector OAuth flows
 - Add user authentication
 
 ## Recent Changes (December 5, 2025)
-- Built complete agentic search UI with AI-first approach
-- Created home page with greeting, search bar, source icons
-- Built search page with full layout (sidebar, filters, answer panel, results)
-- Implemented streaming answer panel with skeleton loading
-- Added source filtering sidebar with counts
-- Created follow-up questions component
-- Fixed hydration issues with client-side greeting
+- Redesigned homepage with proper sidebar and header layout
+- Removed purple container from homepage for cleaner design
+- Added Connectors page for data source management
+- Added Knowledge Graph page with interactive visualization
+- Integrated Vercel Streamdown for proper markdown streaming in AI answers
+- Created shared layout components (AppShell, Sidebar, Header)
+- Fixed hydration issues with client-side rendering
