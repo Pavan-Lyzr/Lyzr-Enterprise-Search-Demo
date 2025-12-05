@@ -5,6 +5,7 @@ import { Sparkles, Copy, ThumbsUp, ThumbsDown, Share2, MoreHorizontal } from "lu
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Streamdown } from "streamdown"
 
 interface Citation {
   id: string
@@ -55,13 +56,13 @@ export function AnswerPanel({
             <Skeleton className="h-4 w-[70%]" />
           </div>
         ) : (
-          <div className="prose prose-sm dark:prose-invert max-w-none">
-            <p className="text-foreground leading-relaxed whitespace-pre-wrap">
-              {answer}
-              {isStreaming && (
-                <span className="inline-block w-2 h-4 bg-primary ml-0.5 animate-pulse" />
-              )}
-            </p>
+          <div className="prose prose-sm dark:prose-invert max-w-none [&_p]:text-foreground [&_p]:leading-relaxed [&_ul]:text-foreground [&_ol]:text-foreground [&_li]:text-foreground [&_h1]:text-foreground [&_h2]:text-foreground [&_h3]:text-foreground [&_strong]:text-foreground [&_code]:text-foreground [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_pre]:bg-muted [&_pre]:border [&_pre]:border-border">
+            <Streamdown>
+              {answer || ""}
+            </Streamdown>
+            {isStreaming && (
+              <span className="inline-block w-2 h-4 bg-primary ml-0.5 animate-pulse" />
+            )}
           </div>
         )}
 
