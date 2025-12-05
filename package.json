@@ -12,6 +12,7 @@
   "dependencies": {
     "@neo4j-nvl/base": "^1.0.0",
     "@neo4j-nvl/react": "^1.0.0",
+    "@xyflow/react": "^12.10.0",
     "streamdown": "^1.6.10"
   }
 }

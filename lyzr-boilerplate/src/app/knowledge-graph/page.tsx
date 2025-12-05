@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { AppShell } from "@/components/layout/app-shell"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
@@ -15,64 +15,118 @@ import {
   Download,
   Users,
   FileText,
-  Building2,
   Tag,
+  Building2,
   CircleDot,
   ExternalLink,
   Clock,
   Folder
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import {
+  ReactFlow,
+  Controls,
+  Background,
+  MiniMap,
+  useNodesState,
+  useEdgesState,
+  Node,
+  Edge,
+  MarkerType,
+  Handle,
+  Position,
+} from '@xyflow/react'
+import '@xyflow/react/dist/style.css'
 
-interface GraphNode {
-  id: string
-  label: string
-  type: "person" | "document" | "topic" | "team" | "project"
-  connections: number
+const nodeColors: Record<string, { bg: string; border: string; text: string }> = {
+  person: { bg: "#DBEAFE", border: "#3B82F6", text: "#1E40AF" },
+  document: { bg: "#DCFCE7", border: "#22C55E", text: "#166534" },
+  topic: { bg: "#F3E8FF", border: "#A855F7", text: "#6B21A8" },
+  team: { bg: "#FFEDD5", border: "#F97316", text: "#9A3412" },
+  project: { bg: "#FCE7F3", border: "#EC4899", text: "#9D174D" },
 }
 
-const mockNodes: GraphNode[] = [
-  { id: "1", label: "Product Roadmap 2025", type: "document", connections: 12 },
-  { id: "2", label: "Sarah Chen", type: "person", connections: 24 },
-  { id: "3", label: "AI Strategy", type: "topic", connections: 18 },
-  { id: "4", label: "Engineering Team", type: "team", connections: 15 },
-  { id: "5", label: "Project Atlas", type: "project", connections: 8 },
-  { id: "6", label: "John Smith", type: "person", connections: 16 },
-  { id: "7", label: "Q4 Planning", type: "document", connections: 9 },
-  { id: "8", label: "Machine Learning", type: "topic", connections: 22 },
-  { id: "9", label: "Design Team", type: "team", connections: 11 },
-  { id: "10", label: "Revenue Goals", type: "topic", connections: 7 },
-  { id: "11", label: "Employee Satisfaction", type: "topic", connections: 14 },
-  { id: "12", label: "Performance Reviews", type: "topic", connections: 10 },
-  { id: "13", label: "Work-Life Balance", type: "topic", connections: 8 },
-  { id: "14", label: "Remote Work", type: "topic", connections: 12 },
-  { id: "15", label: "Office Environment", type: "topic", connections: 6 },
-  { id: "16", label: "Office Policy", type: "document", connections: 9 },
-  { id: "17", label: "Leave Policy", type: "document", connections: 11 },
-  { id: "18", label: "Compensation", type: "topic", connections: 15 },
-  { id: "19", label: "Benefits", type: "topic", connections: 13 },
-  { id: "20", label: "Career Development", type: "topic", connections: 17 },
+const legendColors = {
+  person: "#3B82F6",
+  document: "#22C55E", 
+  topic: "#A855F7",
+  team: "#F97316",
+  project: "#EC4899",
+}
+
+function CustomNode({ data }: { data: { label: string; type: string } }) {
+  const colors = nodeColors[data.type] || nodeColors.topic
+  
+  return (
+    <div
+      className="px-4 py-3 rounded-xl shadow-lg border-2 min-w-[120px] text-center cursor-grab active:cursor-grabbing transition-shadow hover:shadow-xl"
+      style={{ 
+        backgroundColor: colors.bg,
+        borderColor: colors.border,
+      }}
+    >
+      <Handle type="target" position={Position.Top} className="!bg-gray-400 !w-2 !h-2" />
+      <div 
+        className="font-medium text-sm"
+        style={{ color: colors.text }}
+      >
+        {data.label}
+      </div>
+      <Handle type="source" position={Position.Bottom} className="!bg-gray-400 !w-2 !h-2" />
+    </div>
+  )
+}
+
+const nodeTypes = {
+  custom: CustomNode,
+}
+
+const initialNodes: Node[] = [
+  { id: '1', type: 'custom', position: { x: 400, y: 50 }, data: { label: 'Product Roadmap 2025', type: 'document' } },
+  { id: '2', type: 'custom', position: { x: 100, y: 150 }, data: { label: 'Sarah Chen', type: 'person' } },
+  { id: '3', type: 'custom', position: { x: 650, y: 150 }, data: { label: 'AI Strategy', type: 'topic' } },
+  { id: '4', type: 'custom', position: { x: 50, y: 300 }, data: { label: 'Engineering Team', type: 'team' } },
+  { id: '5', type: 'custom', position: { x: 250, y: 400 }, data: { label: 'Project Atlas', type: 'project' } },
+  { id: '6', type: 'custom', position: { x: 550, y: 300 }, data: { label: 'John Smith', type: 'person' } },
+  { id: '7', type: 'custom', position: { x: 750, y: 50 }, data: { label: 'Q4 Planning', type: 'document' } },
+  { id: '8', type: 'custom', position: { x: 850, y: 250 }, data: { label: 'Machine Learning', type: 'topic' } },
+  { id: '9', type: 'custom', position: { x: 700, y: 400 }, data: { label: 'Design Team', type: 'team' } },
+  { id: '10', type: 'custom', position: { x: 900, y: 400 }, data: { label: 'Revenue Goals', type: 'topic' } },
+  { id: '11', type: 'custom', position: { x: 300, y: 550 }, data: { label: 'Employee Satisfaction', type: 'topic' } },
+  { id: '12', type: 'custom', position: { x: 500, y: 500 }, data: { label: 'Performance Reviews', type: 'topic' } },
+  { id: '13', type: 'custom', position: { x: 100, y: 500 }, data: { label: 'Work-Life Balance', type: 'topic' } },
+  { id: '14', type: 'custom', position: { x: 50, y: 650 }, data: { label: 'Remote Work', type: 'document' } },
+  { id: '15', type: 'custom', position: { x: 250, y: 700 }, data: { label: 'Office Policy', type: 'document' } },
+  { id: '16', type: 'custom', position: { x: 450, y: 650 }, data: { label: 'Leave Policy', type: 'document' } },
+  { id: '17', type: 'custom', position: { x: 650, y: 550 }, data: { label: 'Compensation', type: 'topic' } },
+  { id: '18', type: 'custom', position: { x: 800, y: 600 }, data: { label: 'Benefits', type: 'topic' } },
+  { id: '19', type: 'custom', position: { x: 600, y: 700 }, data: { label: 'Career Development', type: 'topic' } },
+  { id: '20', type: 'custom', position: { x: 400, y: 250 }, data: { label: 'Data Team', type: 'team' } },
 ]
 
-const mockRelationships = [
-  { id: "r1", from: "11", to: "12", caption: "influences" },
-  { id: "r2", from: "11", to: "13", caption: "related to" },
-  { id: "r3", from: "11", to: "14", caption: "impacts" },
-  { id: "r4", from: "12", to: "20", caption: "part of" },
-  { id: "r5", from: "13", to: "14", caption: "enables" },
-  { id: "r6", from: "14", to: "15", caption: "affects" },
-  { id: "r7", from: "16", to: "15", caption: "defines" },
-  { id: "r8", from: "17", to: "13", caption: "supports" },
-  { id: "r9", from: "18", to: "11", caption: "drives" },
-  { id: "r10", from: "19", to: "18", caption: "includes" },
-  { id: "r11", from: "20", to: "12", caption: "measured by" },
-  { id: "r12", from: "18", to: "19", caption: "encompasses" },
-  { id: "r13", from: "3", to: "8", caption: "related to" },
-  { id: "r14", from: "8", to: "1", caption: "mentioned in" },
-  { id: "r15", from: "2", to: "4", caption: "member of" },
-  { id: "r16", from: "6", to: "9", caption: "leads" },
-  { id: "r17", from: "5", to: "4", caption: "involves" },
-  { id: "r18", from: "7", to: "10", caption: "discusses" },
+const initialEdges: Edge[] = [
+  { id: 'e1-3', source: '1', target: '3', label: 'covers', animated: true, style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
+  { id: 'e1-8', source: '1', target: '8', label: 'includes', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
+  { id: 'e2-4', source: '2', target: '4', label: 'leads', animated: true, style: { stroke: '#3B82F6' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#3B82F6' } },
+  { id: 'e2-5', source: '2', target: '5', label: 'manages', style: { stroke: '#3B82F6' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#3B82F6' } },
+  { id: 'e3-8', source: '3', target: '8', label: 'relates to', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
+  { id: 'e4-5', source: '4', target: '5', label: 'works on', style: { stroke: '#F97316' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#F97316' } },
+  { id: 'e6-9', source: '6', target: '9', label: 'leads', animated: true, style: { stroke: '#3B82F6' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#3B82F6' } },
+  { id: 'e7-10', source: '7', target: '10', label: 'defines', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
+  { id: 'e8-10', source: '8', target: '10', label: 'impacts', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
+  { id: 'e11-12', source: '11', target: '12', label: 'measured by', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
+  { id: 'e11-13', source: '11', target: '13', label: 'influenced by', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
+  { id: 'e13-14', source: '13', target: '14', label: 'defined in', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
+  { id: 'e14-15', source: '14', target: '15', label: 'part of', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
+  { id: 'e12-19', source: '12', target: '19', label: 'drives', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
+  { id: 'e17-18', source: '17', target: '18', label: 'includes', animated: true, style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
+  { id: 'e17-11', source: '17', target: '11', label: 'affects', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
+  { id: 'e18-19', source: '18', target: '19', label: 'supports', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
+  { id: 'e16-13', source: '16', target: '13', label: 'enables', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
+  { id: 'e4-20', source: '4', target: '20', label: 'collaborates', style: { stroke: '#F97316' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#F97316' } },
+  { id: 'e20-8', source: '20', target: '8', label: 'specializes in', style: { stroke: '#F97316' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#F97316' } },
+  { id: 'e9-1', source: '9', target: '1', label: 'contributes to', style: { stroke: '#F97316' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#F97316' } },
+  { id: 'e6-12', source: '6', target: '12', label: 'oversees', style: { stroke: '#3B82F6' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#3B82F6' } },
 ]
 
 interface Document {
@@ -169,100 +223,6 @@ const mockDocuments: Document[] = [
   },
 ]
 
-const nodeColors: Record<string, { bg: string; text: string; light: string; hex: string }> = {
-  person: { bg: "bg-blue-500", text: "text-blue-500", light: "bg-blue-500/20", hex: "#3B82F6" },
-  document: { bg: "bg-green-500", text: "text-green-500", light: "bg-green-500/20", hex: "#22C55E" },
-  topic: { bg: "bg-purple-500", text: "text-purple-500", light: "bg-purple-500/20", hex: "#A855F7" },
-  team: { bg: "bg-orange-500", text: "text-orange-500", light: "bg-orange-500/20", hex: "#F97316" },
-  project: { bg: "bg-pink-500", text: "text-pink-500", light: "bg-pink-500/20", hex: "#EC4899" },
-}
-
-const nodeIcons = {
-  person: Users,
-  document: FileText,
-  topic: Tag,
-  team: Building2,
-  project: CircleDot,
-}
-
-function Neo4jGraph({ nodes, relationships }: { nodes: GraphNode[]; relationships: typeof mockRelationships }) {
-  const [mounted, setMounted] = React.useState(false)
-  const [NvlComponent, setNvlComponent] = React.useState<React.ComponentType<any> | null>(null)
-
-  React.useEffect(() => {
-    setMounted(true)
-    import('@neo4j-nvl/react').then((module) => {
-      setNvlComponent(() => module.InteractiveNvlWrapper)
-    }).catch((err) => {
-      console.error('Failed to load Neo4j NVL:', err)
-    })
-  }, [])
-
-  const nvlNodes = React.useMemo(() => {
-    return nodes.map((node, index) => ({
-      id: node.id,
-      size: 30 + (node.connections * 1.5),
-      color: nodeColors[node.type]?.hex || "#888",
-      captions: [{ value: node.label }],
-      x: 400 + Math.cos(index * 0.8) * (150 + index * 20),
-      y: 300 + Math.sin(index * 0.8) * (150 + index * 15),
-    }))
-  }, [nodes])
-
-  const nvlRels = React.useMemo(() => {
-    return relationships.map((rel) => ({
-      id: rel.id,
-      from: rel.from,
-      to: rel.to,
-      captions: [{ value: rel.caption }],
-    }))
-  }, [relationships])
-
-  const mouseEventCallbacks = React.useMemo(() => ({
-    onNodeClick: (node: any) => {
-      console.log('Clicked node:', node)
-    },
-    onNodeDoubleClick: (node: any) => {
-      console.log('Double clicked node:', node)
-    },
-  }), [])
-
-  if (!mounted || !NvlComponent) {
-    return (
-      <div className="w-full h-[600px] bg-muted/30 rounded-xl border border-border flex items-center justify-center">
-        <div className="text-muted-foreground">Loading knowledge graph...</div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="relative w-full h-[600px] bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 rounded-xl border border-border overflow-hidden">
-      <NvlComponent
-        nodes={nvlNodes}
-        rels={nvlRels}
-        mouseEventCallbacks={mouseEventCallbacks}
-        nvlOptions={{
-          allowDynamicMinZoom: true,
-          disablePan: false,
-          disableZoom: false,
-          layout: 'forceDirected',
-          relationshipThreshold: 0,
-          initialZoom: 0.8,
-        }}
-        style={{ width: '100%', height: '100%' }}
-      />
-      <div className="absolute bottom-4 left-4 flex items-center gap-4 bg-card/95 backdrop-blur-sm px-4 py-2 rounded-lg border border-border shadow-sm">
-        {Object.entries(nodeColors).map(([type, colors]) => (
-          <div key={type} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <div className={cn("size-3 rounded-full", colors.bg)} />
-            <span className="capitalize">{type}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 function DocumentCard({ document }: { document: Document }) {
   return (
     <Card className="group hover:shadow-md hover:border-primary/30 transition-all cursor-pointer">
@@ -306,21 +266,74 @@ function DocumentCard({ document }: { document: Document }) {
   )
 }
 
+function KnowledgeGraphFlow() {
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
+  const [selectedNode, setSelectedNode] = React.useState<Node | null>(null)
+
+  const onNodeClick = React.useCallback((event: React.MouseEvent, node: Node) => {
+    setSelectedNode(node)
+  }, [])
+
+  return (
+    <div className="relative w-full h-[600px] bg-gradient-to-br from-slate-50 to-slate-100 rounded-xl border border-border overflow-hidden">
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        onNodeClick={onNodeClick}
+        nodeTypes={nodeTypes}
+        fitView
+        attributionPosition="bottom-left"
+        defaultEdgeOptions={{
+          style: { strokeWidth: 2 },
+          labelStyle: { fill: '#6B7280', fontSize: 10 },
+          labelBgStyle: { fill: 'white', fillOpacity: 0.8 },
+          labelBgPadding: [4, 2] as [number, number],
+          labelBgBorderRadius: 4,
+        }}
+      >
+        <Controls className="!bg-white !border-border !shadow-md" />
+        <MiniMap 
+          nodeColor={(node) => {
+            const type = node.data?.type as string
+            return legendColors[type as keyof typeof legendColors] || '#A855F7'
+          }}
+          className="!bg-white !border-border"
+        />
+        <Background color="#E2E8F0" gap={20} />
+      </ReactFlow>
+      
+      <div className="absolute bottom-4 left-4 flex items-center gap-4 bg-white/95 backdrop-blur-sm px-4 py-2 rounded-lg border border-border shadow-sm">
+        {Object.entries(legendColors).map(([type, color]) => (
+          <div key={type} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <div className="size-3 rounded-full" style={{ backgroundColor: color }} />
+            <span className="capitalize">{type}</span>
+          </div>
+        ))}
+      </div>
+
+      {selectedNode && (
+        <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm p-4 rounded-lg border border-border shadow-lg max-w-xs">
+          <div className="flex items-center gap-2 mb-2">
+            <div 
+              className="size-3 rounded-full" 
+              style={{ backgroundColor: legendColors[selectedNode.data?.type as keyof typeof legendColors] }} 
+            />
+            <span className="text-xs text-muted-foreground capitalize">{selectedNode.data?.type as string}</span>
+          </div>
+          <h3 className="font-medium text-sm">{selectedNode.data?.label as string}</h3>
+          <p className="text-xs text-muted-foreground mt-1">Click and drag to move this node</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function KnowledgeGraphPage() {
   const [searchQuery, setSearchQuery] = React.useState("")
   const [selectedFilter, setSelectedFilter] = React.useState<string | null>(null)
-
-  const filteredNodes = mockNodes.filter(node => {
-    const matchesSearch = node.label.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesFilter = !selectedFilter || node.type === selectedFilter
-    return matchesSearch && matchesFilter
-  })
-
-  const filteredRelationships = mockRelationships.filter(rel => {
-    const fromNode = filteredNodes.find(n => n.id === rel.from)
-    const toNode = filteredNodes.find(n => n.id === rel.to)
-    return fromNode && toNode
-  })
 
   const filteredDocuments = mockDocuments.filter(doc => 
     doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -348,7 +361,7 @@ export default function KnowledgeGraphPage() {
             >
               All
             </Button>
-            {Object.keys(nodeColors).map((type) => (
+            {Object.keys(legendColors).map((type) => (
               <Button
                 key={type}
                 variant={selectedFilter === type ? "secondary" : "outline"}
@@ -363,25 +376,13 @@ export default function KnowledgeGraphPage() {
 
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm">
-              <ZoomOut className="size-4" />
-            </Button>
-            <Button variant="outline" size="sm">
-              <ZoomIn className="size-4" />
-            </Button>
-            <Button variant="outline" size="sm">
-              <Maximize2 className="size-4" />
-            </Button>
-            <Button variant="outline" size="sm">
-              <RefreshCw className="size-4" />
-            </Button>
-            <Button variant="outline" size="sm">
               <Download className="size-4 mr-2" />
               Export
             </Button>
           </div>
         </div>
 
-        <Neo4jGraph nodes={filteredNodes} relationships={filteredRelationships} />
+        <KnowledgeGraphFlow />
 
         <div>
           <div className="flex items-center justify-between mb-4">
