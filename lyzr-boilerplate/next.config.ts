@@ -18,6 +18,14 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'cdn.worldvectorlogo.com',
       },
+      {
+        protocol: 'https',
+        hostname: 'benhamouglobalventures.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.seeklogo.com',
+      },
     ],
   },
   async headers() {
