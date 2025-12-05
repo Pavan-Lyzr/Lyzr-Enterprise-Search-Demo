@@ -146,7 +146,7 @@ export default function HomePage() {
 
             <SearchBar size="large" autoFocus />
 
-            <QuickSources showConnectionStatus={true} />
+            <QuickSources />
           </div>
         </div>
 

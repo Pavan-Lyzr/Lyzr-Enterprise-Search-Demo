@@ -2,35 +2,36 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
-import {
-  BookOpen,
-  MessageSquare,
-  Cloud,
-  FileText,
-  Database,
-  Mail,
-  HelpCircle,
-  Filter,
-} from "lucide-react"
+import { Filter } from "lucide-react"
 
 export interface SourceFilter {
   id: string
   name: string
-  icon: React.ReactNode
+  logo?: string
   count: number
   checked?: boolean
 }
 
+const sourceLogos: Record<string, string> = {
+  confluence: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Atlassian_Confluence_2017_logo_%28cropped%29.svg/1200px-Atlassian_Confluence_2017_logo_%28cropped%29.svg.png",
+  slack: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Slack_icon_2019.svg/2048px-Slack_icon_2019.svg.png",
+  drive: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Google_Drive_icon_%282020%29.svg/1147px-Google_Drive_icon_%282020%29.svg.png",
+  notion: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Notion-logo.svg/2048px-Notion-logo.svg.png",
+  github: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Octicons-mark-github.svg/1024px-Octicons-mark-github.svg.png",
+  jira: "https://cdn.worldvectorlogo.com/logos/jira-1.svg",
+  gmail: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Gmail_icon_%282020%29.svg/1200px-Gmail_icon_%282020%29.svg.png",
+}
+
 const defaultSourceFilters: SourceFilter[] = [
-  { id: "all", name: "All", icon: <Filter className="size-4" />, count: 24000, checked: true },
-  { id: "confluence", name: "Confluence", icon: <BookOpen className="size-4 text-blue-600" />, count: 323 },
-  { id: "slack", name: "Slack", icon: <MessageSquare className="size-4 text-purple-600" />, count: 53 },
-  { id: "dropbox", name: "Dropbox", icon: <Cloud className="size-4 text-blue-500" />, count: 9 },
-  { id: "github", name: "GitHub", icon: <Database className="size-4 text-gray-700" />, count: 51 },
-  { id: "notion", name: "Notion", icon: <FileText className="size-4 text-gray-800" />, count: 235 },
-  { id: "stackoverflow", name: "Stack Overflow", icon: <HelpCircle className="size-4 text-orange-500" />, count: 900 },
+  { id: "all", name: "All Sources", count: 24000, checked: true },
+  { id: "confluence", name: "Confluence", logo: sourceLogos.confluence, count: 323 },
+  { id: "slack", name: "Slack", logo: sourceLogos.slack, count: 156 },
+  { id: "drive", name: "Google Drive", logo: sourceLogos.drive, count: 89 },
+  { id: "notion", name: "Notion", logo: sourceLogos.notion, count: 235 },
+  { id: "github", name: "GitHub", logo: sourceLogos.github, count: 51 },
+  { id: "jira", name: "Jira", logo: sourceLogos.jira, count: 78 },
+  { id: "gmail", name: "Gmail", logo: sourceLogos.gmail, count: 42 },
 ]
 
 interface SourceFiltersSidebarProps {
@@ -79,7 +80,8 @@ export function SourceFiltersSidebar({
   return (
     <div className={cn("", className)}>
       <div className="mb-4">
-        <p className="text-sm text-muted-foreground">
+        <h3 className="text-sm font-medium text-foreground mb-1">Filter by Source</h3>
+        <p className="text-xs text-muted-foreground">
           Found{" "}
           <span className="font-medium text-foreground">
             {formatCount(totalResults || sources[0]?.count || 0)}
@@ -106,7 +108,17 @@ export function SourceFiltersSidebar({
               )}
               onClick={() => handleSourceToggle(source.id)}
             >
-              <div className="shrink-0">{source.icon}</div>
+              <div className="shrink-0 size-5 flex items-center justify-center">
+                {source.logo ? (
+                  <img 
+                    src={source.logo} 
+                    alt={source.name}
+                    className="size-4 object-contain"
+                  />
+                ) : (
+                  <Filter className="size-4" />
+                )}
+              </div>
               <span className="flex-1 text-sm font-medium truncate">{source.name}</span>
               <Badge
                 variant={isSelected ? "default" : "secondary"}

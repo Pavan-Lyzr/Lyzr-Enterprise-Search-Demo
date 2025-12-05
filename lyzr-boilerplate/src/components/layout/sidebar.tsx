@@ -33,10 +33,10 @@ const navItems: NavItem[] = [
 ]
 
 const recentHistory = [
-  { id: "1", query: "Q4 revenue projections", type: "search" as const, time: "2h ago" },
-  { id: "2", query: "Engineering team OKRs", type: "chat" as const, time: "Yesterday" },
-  { id: "3", query: "Product roadmap 2025", type: "search" as const, time: "2 days ago" },
-  { id: "4", query: "Budget allocation Q1", type: "chat" as const, time: "3 days ago" },
+  { id: "1", query: "Credit calculator logic", type: "search" as const, time: "2h ago" },
+  { id: "2", query: "Q4 revenue projections", type: "chat" as const, time: "Yesterday" },
+  { id: "3", query: "Engineering team OKRs", type: "search" as const, time: "2 days ago" },
+  { id: "4", query: "Product roadmap 2025", type: "chat" as const, time: "3 days ago" },
   { id: "5", query: "Performance review templates", type: "search" as const, time: "Last week" },
 ]
 
@@ -64,10 +64,10 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
           <img 
             src="https://benhamouglobalventures.com/wp-content/uploads/2024/12/18.-Lyzr-500px.png"
             alt="Lyzr"
-            className="h-8 w-auto object-contain"
+            className="h-6 w-auto object-contain"
           />
           {!collapsed && (
-            <span className="font-semibold text-base text-foreground">
+            <span className="font-medium text-sm text-foreground">
               Enterprise Search
             </span>
           )}

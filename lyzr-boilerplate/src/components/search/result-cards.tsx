@@ -10,18 +10,20 @@ import {
   BookOpen,
   Mail,
   Calendar,
-  MoreHorizontal,
   ExternalLink,
   ChevronRight,
+  Clock,
+  User,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
 
 export interface DocumentResult {
   id: string
   title: string
   snippet: string
   source: string
-  sourceIcon?: React.ReactNode
+  sourceIcon?: string
   author?: {
     name: string
     avatar?: string
@@ -52,15 +54,6 @@ export interface MessageResult {
   reactions?: number
 }
 
-const sourceIcons: Record<string, React.ReactNode> = {
-  confluence: <BookOpen className="size-4 text-blue-600" />,
-  slack: <MessageSquare className="size-4 text-purple-600" />,
-  notion: <FileText className="size-4 text-gray-700" />,
-  gmail: <Mail className="size-4 text-red-500" />,
-  calendar: <Calendar className="size-4 text-green-600" />,
-  document: <FileText className="size-4 text-blue-500" />,
-}
-
 interface DocumentCardProps {
   result: DocumentResult
   className?: string
@@ -68,74 +61,86 @@ interface DocumentCardProps {
 }
 
 export function DocumentCard({ result, className, onClick }: DocumentCardProps) {
-  const icon = result.sourceIcon || sourceIcons[result.source.toLowerCase()] || sourceIcons.document
-
   return (
-    <div
+    <Card 
       className={cn(
-        "group bg-card rounded-xl border border-border p-4 transition-all cursor-pointer",
-        "hover:shadow-md hover:border-primary/30",
+        "group cursor-pointer hover:shadow-md hover:border-primary/30 transition-all",
         className
       )}
       onClick={onClick}
     >
-      <div className="flex items-start gap-3">
-        <div className="flex items-center justify-center size-10 rounded-lg bg-muted shrink-0">
-          {icon}
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <h4 className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-1">
-              {result.title}
-            </h4>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
-            >
-              <ExternalLink className="size-3.5" />
-            </Button>
-          </div>
-
-          <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
-            {result.author && (
-              <>
-                <div className="flex items-center gap-1">
-                  <Avatar className="size-4">
-                    <AvatarImage src={result.author.avatar} />
-                    <AvatarFallback className="text-[8px]">
-                      {result.author.name.slice(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span>{result.author.name}</span>
-                </div>
-                <span>·</span>
-              </>
+      <CardContent className="p-4">
+        <div className="flex items-start gap-3">
+          <div className="size-10 rounded-lg bg-muted/50 flex items-center justify-center shrink-0">
+            {result.sourceIcon ? (
+              <img 
+                src={result.sourceIcon}
+                alt={result.source}
+                className="size-6 object-contain"
+              />
+            ) : (
+              <FileText className="size-5 text-muted-foreground" />
             )}
-            {result.updatedAt && <span>Updated {result.updatedAt}</span>}
-            <span>·</span>
-            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
-              {result.source}
-            </Badge>
           </div>
-
-          <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
-            {result.snippet}
-          </p>
-
-          {result.tags && result.tags.length > 0 && (
-            <div className="flex items-center gap-1.5 mt-2">
-              {result.tags.slice(0, 3).map((tag) => (
-                <Badge key={tag} variant="outline" className="text-[10px] px-1.5 py-0 h-4">
-                  {tag}
-                </Badge>
-              ))}
+          
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-2 mb-1">
+              <h3 className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                {result.title}
+              </h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+              >
+                <ExternalLink className="size-3.5" />
+              </Button>
             </div>
-          )}
+            
+            <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
+              {result.snippet}
+            </p>
+            
+            <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+              <span className="flex items-center gap-1">
+                {result.sourceIcon && (
+                  <img 
+                    src={result.sourceIcon}
+                    alt={result.source}
+                    className="size-3 object-contain"
+                  />
+                )}
+                {result.source}
+              </span>
+              
+              {result.author && (
+                <span className="flex items-center gap-1">
+                  <User className="size-3" />
+                  {result.author.name}
+                </span>
+              )}
+              
+              {result.updatedAt && (
+                <span className="flex items-center gap-1">
+                  <Clock className="size-3" />
+                  {result.updatedAt}
+                </span>
+              )}
+              
+              {result.tags && result.tags.length > 0 && (
+                <div className="flex items-center gap-1">
+                  {result.tags.map((tag) => (
+                    <Badge key={tag} variant="secondary" className="text-xs py-0 h-5">
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   )
 }
 

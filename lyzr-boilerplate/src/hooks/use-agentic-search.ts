@@ -6,7 +6,10 @@ export interface Citation {
   id: string
   title: string
   source: string
+  sourceIcon: string
   url?: string
+  author?: string
+  timestamp?: string
 }
 
 export interface SearchResult {
@@ -15,6 +18,7 @@ export interface SearchResult {
   title: string
   snippet: string
   source: string
+  sourceIcon?: string
   author?: {
     name: string
     avatar?: string
@@ -32,101 +36,183 @@ export interface FollowUpQuestion {
   text: string
 }
 
+export interface SourceSearchStep {
+  id: string
+  source: string
+  sourceIcon: string
+  status: "searching" | "found" | "done"
+  message: string
+  documentsFound?: number
+}
+
 export interface AgenticSearchState {
   query: string
   answer: string
   citations: Citation[]
   results: SearchResult[]
   followUps: FollowUpQuestion[]
+  searchSteps: SourceSearchStep[]
   isStreaming: boolean
   isLoading: boolean
+  isSearchingSources: boolean
   error: string | null
 }
 
-const mockAnswer = `Based on the company documentation and recent communications, here's what I found:
+const sourceLogos: Record<string, string> = {
+  Slack: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Slack_icon_2019.svg/2048px-Slack_icon_2019.svg.png",
+  Confluence: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Atlassian_Confluence_2017_logo_%28cropped%29.svg/1200px-Atlassian_Confluence_2017_logo_%28cropped%29.svg.png",
+  "Google Drive": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Google_Drive_icon_%282020%29.svg/1147px-Google_Drive_icon_%282020%29.svg.png",
+  "Google Sheets": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Google_Sheets_logo_%282014-2020%29.svg/1498px-Google_Sheets_logo_%282014-2020%29.svg.png",
+  Notion: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Notion-logo.svg/2048px-Notion-logo.svg.png",
+  GitHub: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Octicons-mark-github.svg/1024px-Octicons-mark-github.svg.png",
+  Jira: "https://cdn.worldvectorlogo.com/logos/jira-1.svg",
+}
 
-**Company Vision 2023** outlines the strategic direction focusing on sustainable and innovative mobility solutions. The vision emphasizes leveraging cutting-edge technologies and design to create cars that are not only beautiful and efficient, but also intelligent, intuitive, and connected.
+const creditCalculatorAnswer = `Based on my search across your connected sources, here's what I found about the **credit calculator**:
 
-Key highlights include:
-- **Product Excellence**: Delivering the most intelligent car software with state-of-the-art safety features
-- **Customer Experience**: Providing the best customer experience to end users
-- **Innovation Focus**: Using AI to enable driverless technology and advanced automation
+## Timeline of Credit Calculator Development
 
-The vision was recently updated by Tim Scanlan and has been discussed extensively in the #company-plans channel.`
+**1. Initial Logic Shared by Siva**
+@Siva first introduced the new credit calculation logic in a discussion about pricing updates. The formula accounts for usage tiers, enterprise discounts, and monthly commitments.
 
-const mockCitations: Citation[] = [
-  { id: "1", title: "Company Vision 2023", source: "Confluence", url: "#" },
-  { id: "2", title: "Product Vision 2023", source: "Confluence", url: "#" },
-  { id: "3", title: "Acme Product Strategy", source: "Google Docs", url: "#" },
+**2. Documentation in Notion**
+The detailed logic was documented in the **[Credit Calculation Logic](notion://page)** page on Notion, including:
+- Base credit rates per API call
+- Volume discount tiers (10%, 20%, 30% for increasing usage)
+- Enterprise custom pricing rules
+
+**3. Spreadsheet by Manoj**
+@Manoj created a practical implementation in **[Credit Calculator Spreadsheet](sheets://doc)** on Google Sheets. This allows the team to:
+- Input usage projections
+- Calculate estimated costs
+- Compare different pricing tiers
+
+**4. Implementation by Jeremy**
+@Jeremy built the actual calculator tool and shared it in **#product-pricing** on Slack. The implementation includes a web interface for customers to estimate their costs.
+
+**5. Current Work by Vidur**
+Now @Vidur is working on integrating this calculator into the main product dashboard, with real-time credit usage tracking and projections.`
+
+const creditCalculatorCitations: Citation[] = [
+  { 
+    id: "1", 
+    title: "Credit pricing discussion", 
+    source: "Slack", 
+    sourceIcon: sourceLogos.Slack,
+    author: "Siva",
+    timestamp: "2 weeks ago",
+    url: "#" 
+  },
+  { 
+    id: "2", 
+    title: "Credit Calculation Logic", 
+    source: "Notion", 
+    sourceIcon: sourceLogos.Notion,
+    author: "Siva",
+    timestamp: "2 weeks ago",
+    url: "#" 
+  },
+  { 
+    id: "3", 
+    title: "Credit Calculator Spreadsheet", 
+    source: "Google Sheets", 
+    sourceIcon: sourceLogos["Google Sheets"],
+    author: "Manoj",
+    timestamp: "10 days ago",
+    url: "#" 
+  },
+  { 
+    id: "4", 
+    title: "Calculator tool shared", 
+    source: "Slack", 
+    sourceIcon: sourceLogos.Slack,
+    author: "Jeremy",
+    timestamp: "5 days ago",
+    url: "#" 
+  },
+  { 
+    id: "5", 
+    title: "Dashboard integration discussion", 
+    source: "Slack", 
+    sourceIcon: sourceLogos.Slack,
+    author: "Vidur",
+    timestamp: "2 days ago",
+    url: "#" 
+  },
 ]
 
-const mockResults: SearchResult[] = [
+const creditCalculatorResults: SearchResult[] = [
   {
     id: "1",
-    type: "document",
-    title: "Company Vision 2023",
-    snippet: "2023 Acme Company Vision ... our company vision is to lead the way in sustainable and innovative mobility solutions, leveraging cutting-edge technologies and design to create cars that are not only beautiful and efficient, but also intelligent, intuitive, and connected.",
-    source: "Confluence",
-    author: { name: "Tim Scanlan" },
-    updatedAt: "2hrs ago",
-    tags: ["Company"],
+    type: "message",
+    title: "Siva in #product-pricing",
+    snippet: "Hey team, I've finalized the new credit calculation logic. The formula now includes tiered discounts based on usage volume and special rates for enterprise customers...",
+    source: "Slack",
+    sourceIcon: sourceLogos.Slack,
+    author: { name: "Siva" },
+    channel: "product-pricing",
+    updatedAt: "2 weeks ago",
+    reactions: 12,
   },
   {
     id: "2",
     type: "document",
-    title: "Product Vision 2023",
-    snippet: "2023 Acme Product Vision ... Acme will deliver the most intelligent car software... our company provides the best customer experience to our end users, with state-of-the-art safety features like automatic emergency braking ... We use AI to enable driverless tech...",
-    source: "Confluence",
-    author: { name: "Tim Scanlan" },
-    updatedAt: "4d ago",
-    tags: ["Company"],
+    title: "Credit Calculation Logic",
+    snippet: "This document outlines the credit calculation formula: Base Rate × Usage Units × (1 - Volume Discount). Volume discounts: 0-1000 units = 0%, 1001-5000 = 10%, 5001-10000 = 20%, 10000+ = 30%...",
+    source: "Notion",
+    sourceIcon: sourceLogos.Notion,
+    author: { name: "Siva" },
+    updatedAt: "2 weeks ago",
+    tags: ["Pricing", "Credits"],
   },
   {
     id: "3",
-    type: "message",
-    title: "Tony · #company-plans",
-    snippet: "Thanks for the all the input and discussion for the company vision for this year! We've folded in your feedback and are planning to move forward with our strategy. You'll see our vision in...",
-    source: "Slack",
-    author: { name: "Tony" },
-    channel: "company-plans",
-    updatedAt: "20min ago",
-    reactions: 3,
+    type: "document",
+    title: "Credit Calculator Spreadsheet",
+    snippet: "Interactive calculator for estimating credit costs. Enter your projected usage in column B, select your plan tier in column C, and see the calculated cost in column D...",
+    source: "Google Sheets",
+    sourceIcon: sourceLogos["Google Sheets"],
+    author: { name: "Manoj" },
+    updatedAt: "10 days ago",
+    tags: ["Calculator", "Pricing"],
   },
   {
     id: "4",
-    type: "document",
-    title: "Acme Product Strategy",
-    snippet: "2023 Acme Product Strategy ...our product strategy is to map out how we'll achieve our company vision through innovative product development and market positioning...",
-    source: "Google Docs",
-    author: { name: "Tim Scanlan" },
-    updatedAt: "30m ago",
-    tags: ["Company"],
+    type: "message",
+    title: "Jeremy in #product-pricing",
+    snippet: "Built the calculator! Check it out here: [link]. It pulls the latest rates from our pricing API and shows real-time estimates. Let me know if you find any edge cases...",
+    source: "Slack",
+    sourceIcon: sourceLogos.Slack,
+    author: { name: "Jeremy" },
+    channel: "product-pricing",
+    updatedAt: "5 days ago",
+    reactions: 8,
+  },
+  {
+    id: "5",
+    type: "message",
+    title: "Vidur in #product-pricing",
+    snippet: "I'm now integrating Jeremy's calculator into the main dashboard. Planning to add real-time usage tracking and monthly projections. Should be ready by end of week...",
+    source: "Slack",
+    sourceIcon: sourceLogos.Slack,
+    author: { name: "Vidur" },
+    channel: "product-pricing",
+    updatedAt: "2 days ago",
+    reactions: 5,
   },
 ]
 
-const mockPeople: SearchResult[] = [
-  {
-    id: "p1",
-    type: "person",
-    title: "Tim Scanlan",
-    snippet: "CEO",
-    source: "Directory",
-    location: "Sydney",
-  },
-  {
-    id: "p2",
-    type: "person",
-    title: "Akshay Goplan",
-    snippet: "VP of Product",
-    source: "Directory",
-    location: "San Francisco",
-  },
+const creditCalculatorFollowUps: FollowUpQuestion[] = [
+  { id: "1", text: "What are the exact discount tiers for enterprise customers?" },
+  { id: "2", text: "Where can I find the credit calculator spreadsheet?" },
+  { id: "3", text: "When will the dashboard integration be complete?" },
 ]
 
-const mockFollowUps: FollowUpQuestion[] = [
-  { id: "1", text: "What are the major learnings from Q1 that will influence future product development?" },
-  { id: "2", text: "What are the key improvements in the search functionality for Q1?" },
-  { id: "3", text: "What new features have been added to the AI Assistant in Q1?" },
+const searchStepsConfig = [
+  { source: "Slack", icon: sourceLogos.Slack, docs: 3 },
+  { source: "Notion", icon: sourceLogos.Notion, docs: 1 },
+  { source: "Google Drive", icon: sourceLogos["Google Drive"], docs: 1 },
+  { source: "Confluence", icon: sourceLogos.Confluence, docs: 0 },
 ]
 
 export function useAgenticSearch() {
@@ -136,8 +222,10 @@ export function useAgenticSearch() {
     citations: [],
     results: [],
     followUps: [],
+    searchSteps: [],
     isStreaming: false,
     isLoading: false,
+    isSearchingSources: false,
     error: null,
   })
 
@@ -151,24 +239,65 @@ export function useAgenticSearch() {
       citations: [],
       results: [],
       followUps: [],
+      searchSteps: [],
       isStreaming: true,
       isLoading: true,
+      isSearchingSources: true,
       error: null,
     }))
 
-    await new Promise((resolve) => setTimeout(resolve, 500))
+    for (let i = 0; i < searchStepsConfig.length; i++) {
+      const step = searchStepsConfig[i]
+      
+      setState((prev) => ({
+        ...prev,
+        searchSteps: [
+          ...prev.searchSteps,
+          {
+            id: `step-${i}`,
+            source: step.source,
+            sourceIcon: step.icon,
+            status: "searching",
+            message: `Searching ${step.source}...`,
+          },
+        ],
+      }))
+
+      await new Promise((resolve) => setTimeout(resolve, 400))
+
+      setState((prev) => ({
+        ...prev,
+        searchSteps: prev.searchSteps.map((s) =>
+          s.id === `step-${i}`
+            ? {
+                ...s,
+                status: step.docs > 0 ? "found" : "done",
+                message: step.docs > 0 
+                  ? `Found ${step.docs} relevant ${step.docs === 1 ? 'document' : 'documents'}`
+                  : "No relevant documents",
+                documentsFound: step.docs,
+              }
+            : s
+        ),
+      }))
+
+      await new Promise((resolve) => setTimeout(resolve, 200))
+    }
 
     setState((prev) => ({
       ...prev,
-      results: [...mockResults, ...mockPeople],
+      isSearchingSources: false,
+      results: creditCalculatorResults,
       isLoading: false,
     }))
 
+    await new Promise((resolve) => setTimeout(resolve, 300))
+
     let currentAnswer = ""
-    const words = mockAnswer.split(" ")
+    const words = creditCalculatorAnswer.split(" ")
     
     for (let i = 0; i < words.length; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 30))
+      await new Promise((resolve) => setTimeout(resolve, 20))
       currentAnswer += (i > 0 ? " " : "") + words[i]
       setState((prev) => ({
         ...prev,
@@ -178,8 +307,8 @@ export function useAgenticSearch() {
 
     setState((prev) => ({
       ...prev,
-      citations: mockCitations,
-      followUps: mockFollowUps,
+      citations: creditCalculatorCitations,
+      followUps: creditCalculatorFollowUps,
       isStreaming: false,
     }))
   }, [])
@@ -195,8 +324,10 @@ export function useAgenticSearch() {
       citations: [],
       results: [],
       followUps: [],
+      searchSteps: [],
       isStreaming: false,
       isLoading: false,
+      isSearchingSources: false,
       error: null,
     })
   }, [])

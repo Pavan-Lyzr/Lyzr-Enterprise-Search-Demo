@@ -67,7 +67,6 @@ interface SourceIconProps {
   source: SourceConfig
   size?: "sm" | "md" | "lg"
   showLabel?: boolean
-  showConnectionStatus?: boolean
   onClick?: () => void
   className?: string
 }
@@ -76,7 +75,6 @@ export function SourceIcon({
   source,
   size = "md",
   showLabel = true,
-  showConnectionStatus = false,
   onClick,
   className,
 }: SourceIconProps) {
@@ -99,25 +97,20 @@ export function SourceIcon({
       )}
       onClick={onClick}
     >
-      <div className="relative">
-        <div
-          className={cn(
-            "flex items-center justify-center rounded-xl transition-all bg-muted/50",
-            "group-hover:scale-110 group-hover:shadow-md",
-            sizeClasses[size]
-          )}
-        >
-          <img 
-            src={source.logo} 
-            alt={source.name}
-            width={iconSizes[size]}
-            height={iconSizes[size]}
-            className="object-contain"
-          />
-        </div>
-        {showConnectionStatus && source.connected && (
-          <div className="absolute -top-0.5 -right-0.5 size-3 bg-green-500 rounded-full border-2 border-white" />
+      <div
+        className={cn(
+          "flex items-center justify-center rounded-xl transition-all bg-muted/50",
+          "group-hover:scale-110 group-hover:shadow-md",
+          sizeClasses[size]
         )}
+      >
+        <img 
+          src={source.logo} 
+          alt={source.name}
+          width={iconSizes[size]}
+          height={iconSizes[size]}
+          className="object-contain"
+        />
       </div>
       {showLabel && (
         <span className="text-xs text-muted-foreground truncate max-w-[60px] text-center">
@@ -134,7 +127,6 @@ interface QuickSourcesProps {
   onAddClick?: () => void
   showAddButton?: boolean
   showLabel?: boolean
-  showConnectionStatus?: boolean
   className?: string
 }
 
@@ -144,20 +136,21 @@ export function QuickSources({
   onAddClick,
   showAddButton = true,
   showLabel = true,
-  showConnectionStatus = true,
   className,
 }: QuickSourcesProps) {
   return (
     <div className={cn("space-y-3", className)}>
       {showLabel && (
-        <p className="text-sm text-muted-foreground text-center">Connected sources</p>
+        <p className="text-sm text-muted-foreground text-center flex items-center justify-center gap-2">
+          <span className="size-2 bg-green-500 rounded-full" />
+          Connected sources
+        </p>
       )}
       <div className="flex items-center justify-center gap-4 flex-wrap">
         {sources.map((source) => (
           <SourceIcon
             key={source.id}
             source={source}
-            showConnectionStatus={showConnectionStatus}
             onClick={() => onSourceClick?.(source)}
           />
         ))}

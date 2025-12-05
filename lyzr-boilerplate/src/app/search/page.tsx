@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useSearchParams } from "next/navigation"
+import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { SearchBar } from "@/components/search/search-bar"
 import { FiltersBar, FilterValue } from "@/components/search/filters-bar"
@@ -10,8 +11,38 @@ import { DocumentCard, PeopleGroup, DocumentResult, PersonResult } from "@/compo
 import { SourceFiltersSidebar } from "@/components/search/source-filters-sidebar"
 import { FollowUps } from "@/components/search/follow-ups"
 import { useAgenticSearch } from "@/hooks/use-agentic-search"
-import { Search, ChevronRight } from "lucide-react"
+import { Search, ChevronRight, HelpCircle, Bell, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
+
+function SearchHeader() {
+  return (
+    <header className="flex items-center justify-between px-6 py-3 border-b border-border bg-card">
+      <Link href="/" className="flex items-center gap-2">
+        <img 
+          src="https://benhamouglobalventures.com/wp-content/uploads/2024/12/18.-Lyzr-500px.png"
+          alt="Lyzr"
+          className="h-6 w-auto object-contain"
+        />
+        <span className="font-medium text-sm text-foreground">
+          Enterprise Search
+        </span>
+      </Link>
+      
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="sm" className="text-muted-foreground">
+          <HelpCircle className="size-4" />
+        </Button>
+        <Button variant="ghost" size="sm" className="text-muted-foreground relative">
+          <Bell className="size-4" />
+          <span className="absolute top-1 right-1 size-2 bg-primary rounded-full" />
+        </Button>
+        <Button variant="ghost" size="sm" className="text-muted-foreground">
+          <User className="size-4" />
+        </Button>
+      </div>
+    </header>
+  )
+}
 
 export default function SearchPage() {
   const searchParams = useSearchParams()
@@ -23,8 +54,10 @@ export default function SearchPage() {
     citations,
     results,
     followUps,
+    searchSteps,
     isStreaming,
     isLoading,
+    isSearchingSources,
     search,
     askFollowUp,
   } = useAgenticSearch()
@@ -61,7 +94,9 @@ export default function SearchPage() {
   return (
     <AppShell showHeader={false} rightSidebar={rightSidebar}>
       <div className="flex flex-col h-full">
-        <header className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b border-border">
+        <SearchHeader />
+        
+        <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b border-border">
           <div className="px-6 py-4">
             <SearchBar
               defaultValue={initialQuery}
@@ -72,19 +107,21 @@ export default function SearchPage() {
           <div className="px-6 pb-3">
             <FiltersBar filters={filters} onFiltersChange={setFilters} />
           </div>
-        </header>
+        </div>
 
         <div className="flex-1 overflow-auto">
           <div className="max-w-3xl px-6 py-6 space-y-6">
-            {isLoading && !answer && (
+            {isLoading && !answer && searchSteps.length === 0 && (
               <AnswerPanelSkeleton />
             )}
 
-            {(answer || isStreaming) && (
+            {(answer || isStreaming || searchSteps.length > 0) && (
               <AnswerPanel
                 answer={answer}
                 citations={citations}
+                searchSteps={searchSteps}
                 isStreaming={isStreaming}
+                isSearchingSources={isSearchingSources}
               />
             )}
 
@@ -118,6 +155,7 @@ export default function SearchPage() {
                       title: doc.title,
                       snippet: doc.snippet,
                       source: doc.source,
+                      sourceIcon: (doc as any).sourceIcon,
                       author: doc.author,
                       updatedAt: doc.updatedAt,
                       tags: doc.tags,
@@ -144,6 +182,7 @@ export default function SearchPage() {
                       title: msg.title,
                       snippet: msg.snippet,
                       source: msg.source,
+                      sourceIcon: (msg as any).sourceIcon,
                       author: msg.author,
                       updatedAt: msg.updatedAt,
                     }}

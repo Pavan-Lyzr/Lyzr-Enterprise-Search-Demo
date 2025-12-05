@@ -1,30 +1,154 @@
 "use client"
 
 import * as React from "react"
-import { Sparkles, Copy, ThumbsUp, ThumbsDown, Share2, MoreHorizontal } from "lucide-react"
+import { Sparkles, Copy, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, CheckCircle2, Loader2, Search } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Streamdown } from "streamdown"
 
 interface Citation {
   id: string
   title: string
   source: string
+  sourceIcon?: string
   url?: string
+  author?: string
+  timestamp?: string
+}
+
+interface SourceSearchStep {
+  id: string
+  source: string
+  sourceIcon: string
+  status: "searching" | "found" | "done"
+  message: string
+  documentsFound?: number
 }
 
 interface AnswerPanelProps {
   answer?: string
   citations?: Citation[]
+  searchSteps?: SourceSearchStep[]
   isStreaming?: boolean
+  isSearchingSources?: boolean
   className?: string
+}
+
+function ClickableContent({ content }: { content: string }) {
+  const parts = content.split(/(@\w+|\*\*\[.*?\]\(.*?\)\*\*|\[.*?\]\(.*?\)|#\w+(?:-\w+)*)/g)
+  
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (part.startsWith("@")) {
+          return (
+            <span
+              key={index}
+              className="text-primary font-medium cursor-pointer hover:underline bg-primary/10 px-1 rounded"
+            >
+              {part}
+            </span>
+          )
+        }
+        if (part.startsWith("#")) {
+          return (
+            <span
+              key={index}
+              className="text-blue-600 font-medium cursor-pointer hover:underline bg-blue-500/10 px-1 rounded"
+            >
+              {part}
+            </span>
+          )
+        }
+        if (part.match(/\*\*\[.*?\]\(.*?\)\*\*/)) {
+          const match = part.match(/\*\*\[(.*?)\]\((.*?)\)\*\*/)
+          if (match) {
+            return (
+              <a
+                key={index}
+                href={match[2]}
+                className="text-primary font-semibold cursor-pointer hover:underline"
+              >
+                {match[1]}
+              </a>
+            )
+          }
+        }
+        if (part.match(/\[.*?\]\(.*?\)/)) {
+          const match = part.match(/\[(.*?)\]\((.*?)\)/)
+          if (match) {
+            return (
+              <a
+                key={index}
+                href={match[2]}
+                className="text-primary cursor-pointer hover:underline"
+              >
+                {match[1]}
+              </a>
+            )
+          }
+        }
+        return <span key={index} dangerouslySetInnerHTML={{ __html: formatMarkdown(part) }} />
+      })}
+    </>
+  )
+}
+
+function formatMarkdown(text: string): string {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/`(.*?)`/g, '<code class="bg-muted px-1 py-0.5 rounded text-sm">$1</code>')
+}
+
+function AnswerContent({ answer }: { answer: string }) {
+  const lines = answer.split('\n')
+  
+  return (
+    <div className="prose prose-sm dark:prose-invert max-w-none space-y-3">
+      {lines.map((line, index) => {
+        if (!line.trim()) return <div key={index} className="h-2" />
+        
+        if (line.startsWith('## ')) {
+          return (
+            <h2 key={index} className="text-base font-semibold text-foreground mt-4 mb-2">
+              {line.replace('## ', '')}
+            </h2>
+          )
+        }
+        
+        if (line.startsWith('**') && line.includes('.')) {
+          return (
+            <h3 key={index} className="text-sm font-semibold text-foreground mt-3 mb-1">
+              <ClickableContent content={line} />
+            </h3>
+          )
+        }
+        
+        if (line.startsWith('- ')) {
+          return (
+            <li key={index} className="text-foreground ml-4 list-disc">
+              <ClickableContent content={line.replace('- ', '')} />
+            </li>
+          )
+        }
+        
+        return (
+          <p key={index} className="text-foreground leading-relaxed">
+            <ClickableContent content={line} />
+          </p>
+        )
+      })}
+    </div>
+  )
 }
 
 export function AnswerPanel({
   answer,
   citations = [],
+  searchSteps = [],
   isStreaming = false,
+  isSearchingSources = false,
   className,
 }: AnswerPanelProps) {
   return (
@@ -39,7 +163,7 @@ export function AnswerPanel({
             {isStreaming && (
               <span className="inline-flex items-center gap-1 text-xs text-muted-foreground font-normal">
                 <span className="size-1.5 bg-primary rounded-full animate-pulse" />
-                Thinking...
+                {isSearchingSources ? "Searching sources..." : "Generating answer..."}
               </span>
             )}
           </h3>
@@ -47,7 +171,45 @@ export function AnswerPanel({
       </div>
 
       <div className="pl-11">
-        {isStreaming && !answer ? (
+        {searchSteps.length > 0 && (
+          <div className="mb-4 space-y-2">
+            {searchSteps.map((step) => (
+              <div
+                key={step.id}
+                className={cn(
+                  "flex items-center gap-3 p-2 rounded-lg transition-all",
+                  step.status === "searching" && "bg-muted/50",
+                  step.status === "found" && "bg-green-500/10",
+                  step.status === "done" && step.documentsFound === 0 && "bg-muted/30 opacity-60"
+                )}
+              >
+                <div className="size-6 rounded flex items-center justify-center bg-white shadow-sm">
+                  <img
+                    src={step.sourceIcon}
+                    alt={step.source}
+                    className="size-4 object-contain"
+                  />
+                </div>
+                <span className="text-sm font-medium text-foreground">{step.source}</span>
+                <div className="flex-1" />
+                {step.status === "searching" && (
+                  <Loader2 className="size-4 text-muted-foreground animate-spin" />
+                )}
+                {step.status === "found" && (
+                  <span className="text-xs text-green-600 font-medium flex items-center gap-1">
+                    <CheckCircle2 className="size-3.5" />
+                    {step.message}
+                  </span>
+                )}
+                {step.status === "done" && step.documentsFound === 0 && (
+                  <span className="text-xs text-muted-foreground">{step.message}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {isStreaming && !answer && searchSteps.length === 0 ? (
           <div className="space-y-3">
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-[95%]" />
@@ -55,29 +217,43 @@ export function AnswerPanel({
             <Skeleton className="h-4 w-[92%]" />
             <Skeleton className="h-4 w-[70%]" />
           </div>
-        ) : (
-          <div className="prose prose-sm dark:prose-invert max-w-none [&_p]:text-foreground [&_p]:leading-relaxed [&_ul]:text-foreground [&_ol]:text-foreground [&_li]:text-foreground [&_h1]:text-foreground [&_h2]:text-foreground [&_h3]:text-foreground [&_strong]:text-foreground [&_code]:text-foreground [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_pre]:bg-muted [&_pre]:border [&_pre]:border-border">
-            <Streamdown>
-              {answer || ""}
-            </Streamdown>
+        ) : answer ? (
+          <div>
+            <AnswerContent answer={answer} />
             {isStreaming && (
               <span className="inline-block w-2 h-4 bg-primary ml-0.5 animate-pulse" />
             )}
           </div>
-        )}
+        ) : null}
 
-        {citations.length > 0 && (
-          <div className="flex items-center gap-2 mt-4 pt-4 border-t border-border/50">
-            <span className="text-xs text-muted-foreground">Sources:</span>
-            <div className="flex items-center gap-1.5 flex-wrap">
+        {citations.length > 0 && !isStreaming && (
+          <div className="mt-6 pt-4 border-t border-border/50">
+            <span className="text-xs font-medium text-muted-foreground mb-3 block">Sources</span>
+            <div className="grid grid-cols-1 gap-2">
               {citations.map((citation, index) => (
                 <a
                   key={citation.id}
                   href={citation.url}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 bg-muted rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors"
+                  className="flex items-center gap-3 p-2 rounded-lg bg-muted/50 hover:bg-muted transition-colors group"
                 >
-                  <span className="text-primary font-medium">[{index + 1}]</span>
-                  <span className="truncate max-w-[150px]">{citation.title}</span>
+                  <span className="text-xs text-primary font-bold w-5">[{index + 1}]</span>
+                  {citation.sourceIcon && (
+                    <div className="size-5 rounded flex items-center justify-center bg-white shadow-sm">
+                      <img
+                        src={citation.sourceIcon}
+                        alt={citation.source}
+                        className="size-3.5 object-contain"
+                      />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate block">
+                      {citation.title}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {citation.author && `${citation.author} · `}{citation.source}{citation.timestamp && ` · ${citation.timestamp}`}
+                    </span>
+                  </div>
                 </a>
               ))}
             </div>
