@@ -9,7 +9,6 @@ import { FiltersBar, FilterValue } from "@/components/search/filters-bar"
 import { AnswerPanel, AnswerPanelSkeleton } from "@/components/search/answer-panel"
 import { DocumentCard, PeopleGroup, DocumentResult, PersonResult } from "@/components/search/result-cards"
 import { SourceFiltersSidebar } from "@/components/search/source-filters-sidebar"
-import { FollowUps } from "@/components/search/follow-ups"
 import { useAgenticSearch } from "@/hooks/use-agentic-search"
 import { Search, ChevronRight, HelpCircle, Bell, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -59,6 +58,7 @@ export default function SearchPage() {
     isLoading,
     isSearchingSources,
     search,
+    toggleStepExpanded,
     askFollowUp,
   } = useAgenticSearch()
 
@@ -120,15 +120,11 @@ export default function SearchPage() {
                 answer={answer}
                 citations={citations}
                 searchSteps={searchSteps}
+                followUps={!isStreaming ? followUps : []}
                 isStreaming={isStreaming}
                 isSearchingSources={isSearchingSources}
-              />
-            )}
-
-            {!isStreaming && followUps.length > 0 && (
-              <FollowUps
-                suggestions={followUps}
-                onAsk={askFollowUp}
+                onToggleStep={toggleStepExpanded}
+                onFollowUp={askFollowUp}
               />
             )}
 

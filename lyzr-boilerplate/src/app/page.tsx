@@ -5,7 +5,6 @@ import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { SearchBar } from "@/components/search/search-bar"
 import { QuickSources } from "@/components/search/source-icons"
-import { Card, CardContent } from "@/components/ui/card"
 import { Clock, FileText, MessageSquare, Search, ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -58,65 +57,40 @@ const recentSearches: RecentSearch[] = [
     source: "Google Drive",
     snippet: "Marketing: 35%, R&D: 40%, Operations: 15%, Admin: 10%..."
   },
-  { 
-    id: "5",
-    query: "Performance review templates", 
-    type: "chat", 
-    time: "Last week",
-    source: "HR Docs",
-    snippet: "Use the updated 360-degree feedback template for Q4 reviews..."
-  },
-  { 
-    id: "6",
-    query: "API documentation updates", 
-    type: "search", 
-    time: "Last week",
-    source: "GitHub",
-    snippet: "New endpoints added for user management and analytics..."
-  },
 ]
 
 function RecentSearchCard({ search }: { search: RecentSearch }) {
   return (
     <Link href={`/search?q=${encodeURIComponent(search.query)}&mode=${search.type}`}>
-      <Card className="group hover:shadow-md hover:border-primary/30 transition-all cursor-pointer h-full">
-        <CardContent className="p-4">
-          <div className="flex items-start gap-3">
-            <div className={cn(
-              "size-9 rounded-lg flex items-center justify-center shrink-0",
-              search.type === "chat" ? "bg-purple-500/10" : "bg-primary/10"
-            )}>
-              {search.type === "chat" ? (
-                <MessageSquare className="size-4 text-purple-500" />
-              ) : (
-                <Search className="size-4 text-primary" />
-              )}
-            </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="font-medium text-sm text-foreground group-hover:text-primary transition-colors line-clamp-1">
-                {search.query}
-              </h3>
-              {search.snippet && (
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                  {search.snippet}
-                </p>
-              )}
-              <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
-                {search.source && (
-                  <>
-                    <FileText className="size-3" />
-                    <span>{search.source}</span>
-                    <span>·</span>
-                  </>
-                )}
-                <Clock className="size-3" />
-                <span>{search.time}</span>
-              </div>
-            </div>
-            <ArrowRight className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+      <div className="group flex items-start gap-3 p-3 rounded-xl hover:bg-muted/60 transition-colors cursor-pointer">
+        <div className={cn(
+          "size-8 rounded-lg flex items-center justify-center shrink-0",
+          search.type === "chat" ? "bg-purple-500/10" : "bg-primary/10"
+        )}>
+          {search.type === "chat" ? (
+            <MessageSquare className="size-4 text-purple-500" />
+          ) : (
+            <Search className="size-4 text-primary" />
+          )}
+        </div>
+        <div className="flex-1 min-w-0">
+          <h3 className="font-medium text-sm text-foreground group-hover:text-primary transition-colors line-clamp-1">
+            {search.query}
+          </h3>
+          <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground">
+            {search.source && (
+              <>
+                <FileText className="size-3" />
+                <span>{search.source}</span>
+                <span>·</span>
+              </>
+            )}
+            <Clock className="size-3" />
+            <span>{search.time}</span>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+        <ArrowRight className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-1" />
+      </div>
     </Link>
   )
 }
@@ -146,27 +120,27 @@ export default function HomePage() {
 
             <SearchBar size="large" autoFocus />
 
-            <QuickSources />
-          </div>
-        </div>
-
-        <div className="border-t border-border bg-muted/30">
-          <div className="max-w-6xl mx-auto px-6 py-8">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-semibold text-foreground">Continue where you left off</h2>
-              <Link 
-                href="/history" 
-                className="text-sm text-primary hover:underline flex items-center gap-1"
-              >
-                View all
-                <ArrowRight className="size-3" />
-              </Link>
+            <div className="pb-4">
+              <QuickSources />
             </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {recentSearches.map((search) => (
-                <RecentSearchCard key={search.id} search={search} />
-              ))}
+
+            <div className="pt-6">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-sm text-muted-foreground">Continue where you left off</span>
+                <Link 
+                  href="/history" 
+                  className="text-xs text-muted-foreground hover:text-primary flex items-center gap-1"
+                >
+                  View all
+                  <ArrowRight className="size-3" />
+                </Link>
+              </div>
+              
+              <div className="space-y-1">
+                {recentSearches.map((search) => (
+                  <RecentSearchCard key={search.id} search={search} />
+                ))}
+              </div>
             </div>
           </div>
         </div>

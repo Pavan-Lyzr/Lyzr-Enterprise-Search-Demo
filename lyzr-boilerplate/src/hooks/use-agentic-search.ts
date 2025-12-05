@@ -42,7 +42,9 @@ export interface SourceSearchStep {
   sourceIcon: string
   status: "searching" | "found" | "done"
   message: string
+  summary?: string
   documentsFound?: number
+  isExpanded?: boolean
 }
 
 export interface AgenticSearchState {
@@ -209,10 +211,10 @@ const creditCalculatorFollowUps: FollowUpQuestion[] = [
 ]
 
 const searchStepsConfig = [
-  { source: "Slack", icon: sourceLogos.Slack, docs: 3 },
-  { source: "Notion", icon: sourceLogos.Notion, docs: 1 },
-  { source: "Google Drive", icon: sourceLogos["Google Drive"], docs: 1 },
-  { source: "Confluence", icon: sourceLogos.Confluence, docs: 0 },
+  { source: "Slack", icon: sourceLogos.Slack, docs: 3, summary: "Found pricing discussions in #product-pricing channel" },
+  { source: "Notion", icon: sourceLogos.Notion, docs: 1, summary: "Credit Calculation Logic documentation found" },
+  { source: "Google Drive", icon: sourceLogos["Google Drive"], docs: 1, summary: "Credit Calculator Spreadsheet by Manoj" },
+  { source: "Confluence", icon: sourceLogos.Confluence, docs: 0, summary: "" },
 ]
 
 export function useAgenticSearch() {
@@ -259,11 +261,13 @@ export function useAgenticSearch() {
             sourceIcon: step.icon,
             status: "searching",
             message: `Searching ${step.source}...`,
+            summary: "",
+            isExpanded: false,
           },
         ],
       }))
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => setTimeout(resolve, 800))
 
       setState((prev) => ({
         ...prev,
@@ -273,15 +277,16 @@ export function useAgenticSearch() {
                 ...s,
                 status: step.docs > 0 ? "found" : "done",
                 message: step.docs > 0 
-                  ? `Found ${step.docs} relevant ${step.docs === 1 ? 'document' : 'documents'}`
-                  : "No relevant documents",
+                  ? `Found ${step.docs} result${step.docs === 1 ? '' : 's'}`
+                  : "No results",
+                summary: step.summary,
                 documentsFound: step.docs,
               }
             : s
         ),
       }))
 
-      await new Promise((resolve) => setTimeout(resolve, 200))
+      await new Promise((resolve) => setTimeout(resolve, 500))
     }
 
     setState((prev) => ({
@@ -291,13 +296,13 @@ export function useAgenticSearch() {
       isLoading: false,
     }))
 
-    await new Promise((resolve) => setTimeout(resolve, 300))
+    await new Promise((resolve) => setTimeout(resolve, 500))
 
     let currentAnswer = ""
     const words = creditCalculatorAnswer.split(" ")
     
     for (let i = 0; i < words.length; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 20))
+      await new Promise((resolve) => setTimeout(resolve, 25))
       currentAnswer += (i > 0 ? " " : "") + words[i]
       setState((prev) => ({
         ...prev,
@@ -310,6 +315,15 @@ export function useAgenticSearch() {
       citations: creditCalculatorCitations,
       followUps: creditCalculatorFollowUps,
       isStreaming: false,
+    }))
+  }, [])
+
+  const toggleStepExpanded = React.useCallback((stepId: string) => {
+    setState((prev) => ({
+      ...prev,
+      searchSteps: prev.searchSteps.map((s) =>
+        s.id === stepId ? { ...s, isExpanded: !s.isExpanded } : s
+      ),
     }))
   }, [])
 
@@ -335,6 +349,7 @@ export function useAgenticSearch() {
   return {
     ...state,
     search,
+    toggleStepExpanded,
     askFollowUp,
     reset,
   }

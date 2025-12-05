@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Sparkles, Copy, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, CheckCircle2, Loader2, Search } from "lucide-react"
+import { Sparkles, Copy, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, CheckCircle2, Loader2, ChevronDown, ChevronRight, Search } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -22,15 +22,25 @@ interface SourceSearchStep {
   sourceIcon: string
   status: "searching" | "found" | "done"
   message: string
+  summary?: string
   documentsFound?: number
+  isExpanded?: boolean
+}
+
+interface FollowUpQuestion {
+  id: string
+  text: string
 }
 
 interface AnswerPanelProps {
   answer?: string
   citations?: Citation[]
   searchSteps?: SourceSearchStep[]
+  followUps?: FollowUpQuestion[]
   isStreaming?: boolean
   isSearchingSources?: boolean
+  onToggleStep?: (stepId: string) => void
+  onFollowUp?: (question: string) => void
   className?: string
 }
 
@@ -143,12 +153,32 @@ function AnswerContent({ answer }: { answer: string }) {
   )
 }
 
+function FollowUpQuestions({ questions, onFollowUp }: { questions: FollowUpQuestion[]; onFollowUp?: (q: string) => void }) {
+  return (
+    <div className="mt-6 space-y-2">
+      {questions.map((q) => (
+        <button
+          key={q.id}
+          onClick={() => onFollowUp?.(q.text)}
+          className="w-full flex items-center gap-3 p-3 rounded-lg border border-border hover:border-primary/30 hover:bg-muted/50 transition-all text-left group"
+        >
+          <Search className="size-4 text-primary shrink-0" />
+          <span className="text-sm text-foreground group-hover:text-primary transition-colors">{q.text}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function AnswerPanel({
   answer,
   citations = [],
   searchSteps = [],
+  followUps = [],
   isStreaming = false,
   isSearchingSources = false,
+  onToggleStep,
+  onFollowUp,
   className,
 }: AnswerPanelProps) {
   return (
@@ -172,37 +202,53 @@ export function AnswerPanel({
 
       <div className="pl-11">
         {searchSteps.length > 0 && (
-          <div className="mb-4 space-y-2">
+          <div className="mb-4 space-y-1">
             {searchSteps.map((step) => (
-              <div
-                key={step.id}
-                className={cn(
-                  "flex items-center gap-3 p-2 rounded-lg transition-all",
-                  step.status === "searching" && "bg-muted/50",
-                  step.status === "found" && "bg-green-500/10",
-                  step.status === "done" && step.documentsFound === 0 && "bg-muted/30 opacity-60"
-                )}
-              >
-                <div className="size-6 rounded flex items-center justify-center bg-white shadow-sm">
-                  <img
-                    src={step.sourceIcon}
-                    alt={step.source}
-                    className="size-4 object-contain"
-                  />
-                </div>
-                <span className="text-sm font-medium text-foreground">{step.source}</span>
-                <div className="flex-1" />
-                {step.status === "searching" && (
-                  <Loader2 className="size-4 text-muted-foreground animate-spin" />
-                )}
-                {step.status === "found" && (
-                  <span className="text-xs text-green-600 font-medium flex items-center gap-1">
-                    <CheckCircle2 className="size-3.5" />
-                    {step.message}
-                  </span>
-                )}
-                {step.status === "done" && step.documentsFound === 0 && (
-                  <span className="text-xs text-muted-foreground">{step.message}</span>
+              <div key={step.id}>
+                <button
+                  onClick={() => onToggleStep?.(step.id)}
+                  className={cn(
+                    "w-full flex items-center gap-3 p-2 rounded-lg transition-all",
+                    step.status === "searching" && "bg-muted/50",
+                    step.status === "found" && "bg-green-500/5 hover:bg-green-500/10",
+                    step.status === "done" && step.documentsFound === 0 && "bg-muted/30 opacity-60"
+                  )}
+                >
+                  <div className="size-6 rounded flex items-center justify-center bg-white shadow-sm shrink-0">
+                    <img
+                      src={step.sourceIcon}
+                      alt={step.source}
+                      className="size-4 object-contain"
+                    />
+                  </div>
+                  <span className="text-sm font-medium text-foreground">{step.source}</span>
+                  <div className="flex-1" />
+                  {step.status === "searching" && (
+                    <Loader2 className="size-4 text-muted-foreground animate-spin" />
+                  )}
+                  {step.status === "found" && (
+                    <>
+                      <span className="text-xs text-green-600 font-medium flex items-center gap-1">
+                        <CheckCircle2 className="size-3.5" />
+                        {step.message}
+                      </span>
+                      {step.summary && (
+                        step.isExpanded ? (
+                          <ChevronDown className="size-4 text-muted-foreground" />
+                        ) : (
+                          <ChevronRight className="size-4 text-muted-foreground" />
+                        )
+                      )}
+                    </>
+                  )}
+                  {step.status === "done" && step.documentsFound === 0 && (
+                    <span className="text-xs text-muted-foreground">{step.message}</span>
+                  )}
+                </button>
+                {step.isExpanded && step.summary && (
+                  <div className="ml-11 mt-1 mb-2 px-3 py-2 bg-muted/30 rounded-lg">
+                    <p className="text-xs text-muted-foreground">{step.summary}</p>
+                  </div>
                 )}
               </div>
             ))}
@@ -226,38 +272,8 @@ export function AnswerPanel({
           </div>
         ) : null}
 
-        {citations.length > 0 && !isStreaming && (
-          <div className="mt-6 pt-4 border-t border-border/50">
-            <span className="text-xs font-medium text-muted-foreground mb-3 block">Sources</span>
-            <div className="grid grid-cols-1 gap-2">
-              {citations.map((citation, index) => (
-                <a
-                  key={citation.id}
-                  href={citation.url}
-                  className="flex items-center gap-3 p-2 rounded-lg bg-muted/50 hover:bg-muted transition-colors group"
-                >
-                  <span className="text-xs text-primary font-bold w-5">[{index + 1}]</span>
-                  {citation.sourceIcon && (
-                    <div className="size-5 rounded flex items-center justify-center bg-white shadow-sm">
-                      <img
-                        src={citation.sourceIcon}
-                        alt={citation.source}
-                        className="size-3.5 object-contain"
-                      />
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate block">
-                      {citation.title}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {citation.author && `${citation.author} · `}{citation.source}{citation.timestamp && ` · ${citation.timestamp}`}
-                    </span>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
+        {followUps.length > 0 && !isStreaming && (
+          <FollowUpQuestions questions={followUps} onFollowUp={onFollowUp} />
         )}
 
         <div className="flex items-center gap-1 mt-4">
