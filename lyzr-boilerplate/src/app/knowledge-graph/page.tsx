@@ -199,11 +199,13 @@ function Neo4jGraph({ nodes, relationships }: { nodes: GraphNode[]; relationship
   }, [])
 
   const nvlNodes = React.useMemo(() => {
-    return nodes.map((node) => ({
+    return nodes.map((node, index) => ({
       id: node.id,
-      size: 25 + (node.connections * 1.2),
+      size: 30 + (node.connections * 1.5),
       color: nodeColors[node.type]?.hex || "#888",
       captions: [{ value: node.label }],
+      x: 400 + Math.cos(index * 0.8) * (150 + index * 20),
+      y: 300 + Math.sin(index * 0.8) * (150 + index * 15),
     }))
   }, [nodes])
 
@@ -219,6 +221,9 @@ function Neo4jGraph({ nodes, relationships }: { nodes: GraphNode[]; relationship
   const mouseEventCallbacks = React.useMemo(() => ({
     onNodeClick: (node: any) => {
       console.log('Clicked node:', node)
+    },
+    onNodeDoubleClick: (node: any) => {
+      console.log('Double clicked node:', node)
     },
   }), [])
 
@@ -241,7 +246,8 @@ function Neo4jGraph({ nodes, relationships }: { nodes: GraphNode[]; relationship
           disablePan: false,
           disableZoom: false,
           layout: 'forceDirected',
-          relationshipThreshold: 0.55,
+          relationshipThreshold: 0,
+          initialZoom: 0.8,
         }}
         style={{ width: '100%', height: '100%' }}
       />
