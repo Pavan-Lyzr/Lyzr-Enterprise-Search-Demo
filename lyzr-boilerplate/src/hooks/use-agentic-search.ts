@@ -310,7 +310,7 @@ export function useAgenticSearch() {
         searchSteps: [...steps],
       }))
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => setTimeout(resolve, 800 + Math.random() * 400))
       if (searchIdRef.current !== currentSearchId) return
 
       steps[i] = {
@@ -323,7 +323,7 @@ export function useAgenticSearch() {
         searchSteps: [...steps],
       }))
 
-      await new Promise((resolve) => setTimeout(resolve, 600))
+      await new Promise((resolve) => setTimeout(resolve, 1200 + Math.random() * 600))
       if (searchIdRef.current !== currentSearchId) return
 
       steps[i] = {
@@ -341,7 +341,7 @@ export function useAgenticSearch() {
         searchSteps: [...steps],
       }))
 
-      await new Promise((resolve) => setTimeout(resolve, 200))
+      await new Promise((resolve) => setTimeout(resolve, 400))
       if (searchIdRef.current !== currentSearchId) return
     }
 
@@ -352,13 +352,13 @@ export function useAgenticSearch() {
       isLoading: false,
     }))
 
-    await new Promise((resolve) => setTimeout(resolve, 500))
+    await new Promise((resolve) => setTimeout(resolve, 800))
 
     let currentAnswer = ""
     const words = creditCalculatorAnswer.split(" ")
     
     for (let i = 0; i < words.length; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 25))
+      await new Promise((resolve) => setTimeout(resolve, 35 + Math.random() * 20))
       currentAnswer += (i > 0 ? " " : "") + words[i]
       setState((prev) => ({
         ...prev,
