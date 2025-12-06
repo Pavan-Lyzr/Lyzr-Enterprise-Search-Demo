@@ -114,7 +114,7 @@ export default function HomePage() {
                 {greeting}, Vidur
               </h1>
               <p className="text-lg text-muted-foreground">
-                Search across all your knowledge sources
+                Search across all your company wide knowledge sources
               </p>
             </div>
 

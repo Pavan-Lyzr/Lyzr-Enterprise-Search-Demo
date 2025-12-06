@@ -38,6 +38,16 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 
+const sourceLogos: Record<string, string> = {
+  slack: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Slack_icon_2019.svg/2048px-Slack_icon_2019.svg.png",
+  confluence: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Atlassian_Confluence_2017_logo_%28cropped%29.svg/1200px-Atlassian_Confluence_2017_logo_%28cropped%29.svg.png",
+  gdrive: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Google_Drive_icon_%282020%29.svg/1147px-Google_Drive_icon_%282020%29.svg.png",
+  notion: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Notion-logo.svg/2048px-Notion-logo.svg.png",
+  github: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Octicons-mark-github.svg/1024px-Octicons-mark-github.svg.png",
+  jira: "https://cdn.worldvectorlogo.com/logos/jira-1.svg",
+  gmail: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Gmail_icon_%282020%29.svg/1280px-Gmail_icon_%282020%29.svg.png",
+}
+
 const nodeColors: Record<string, { bg: string; border: string; text: string }> = {
   person: { bg: "#DBEAFE", border: "#3B82F6", text: "#1E40AF" },
   document: { bg: "#DCFCE7", border: "#22C55E", text: "#166534" },
@@ -54,8 +64,9 @@ const legendColors = {
   project: "#EC4899",
 }
 
-function CustomNode({ data }: { data: { label: string; type: string } }) {
+function CustomNode({ data }: { data: { label: string; type: string; source?: string } }) {
   const colors = nodeColors[data.type] || nodeColors.topic
+  const logo = data.source ? sourceLogos[data.source] : null
   
   return (
     <div
@@ -66,11 +77,16 @@ function CustomNode({ data }: { data: { label: string; type: string } }) {
       }}
     >
       <Handle type="target" position={Position.Top} className="!bg-gray-400 !w-2 !h-2" />
-      <div 
-        className="font-medium text-sm"
-        style={{ color: colors.text }}
-      >
-        {data.label}
+      <div className="flex items-center justify-center gap-2">
+        {logo && (
+          <img src={logo} alt="" className="size-4 object-contain" />
+        )}
+        <div 
+          className="font-medium text-sm"
+          style={{ color: colors.text }}
+        >
+          {data.label}
+        </div>
       </div>
       <Handle type="source" position={Position.Bottom} className="!bg-gray-400 !w-2 !h-2" />
     </div>
@@ -82,51 +98,51 @@ const nodeTypes = {
 }
 
 const initialNodes: Node[] = [
-  { id: '1', type: 'custom', position: { x: 400, y: 50 }, data: { label: 'Product Roadmap 2025', type: 'document' } },
+  { id: '1', type: 'custom', position: { x: 400, y: 50 }, data: { label: 'Product Roadmap 2025', type: 'document', source: 'notion' } },
   { id: '2', type: 'custom', position: { x: 100, y: 150 }, data: { label: 'Sarah Chen', type: 'person' } },
-  { id: '3', type: 'custom', position: { x: 650, y: 150 }, data: { label: 'AI Strategy', type: 'topic' } },
+  { id: '3', type: 'custom', position: { x: 650, y: 150 }, data: { label: 'API Documentation', type: 'document', source: 'github' } },
   { id: '4', type: 'custom', position: { x: 50, y: 300 }, data: { label: 'Engineering Team', type: 'team' } },
   { id: '5', type: 'custom', position: { x: 250, y: 400 }, data: { label: 'Project Atlas', type: 'project' } },
   { id: '6', type: 'custom', position: { x: 550, y: 300 }, data: { label: 'John Smith', type: 'person' } },
-  { id: '7', type: 'custom', position: { x: 750, y: 50 }, data: { label: 'Q4 Planning', type: 'document' } },
-  { id: '8', type: 'custom', position: { x: 850, y: 250 }, data: { label: 'Machine Learning', type: 'topic' } },
+  { id: '7', type: 'custom', position: { x: 750, y: 50 }, data: { label: 'Q4 Planning Doc', type: 'document', source: 'confluence' } },
+  { id: '8', type: 'custom', position: { x: 850, y: 250 }, data: { label: 'Sprint Backlog', type: 'document', source: 'jira' } },
   { id: '9', type: 'custom', position: { x: 700, y: 400 }, data: { label: 'Design Team', type: 'team' } },
-  { id: '10', type: 'custom', position: { x: 900, y: 400 }, data: { label: 'Revenue Goals', type: 'topic' } },
-  { id: '11', type: 'custom', position: { x: 300, y: 550 }, data: { label: 'Employee Satisfaction', type: 'topic' } },
-  { id: '12', type: 'custom', position: { x: 500, y: 500 }, data: { label: 'Performance Reviews', type: 'topic' } },
-  { id: '13', type: 'custom', position: { x: 100, y: 500 }, data: { label: 'Work-Life Balance', type: 'topic' } },
-  { id: '14', type: 'custom', position: { x: 50, y: 650 }, data: { label: 'Remote Work', type: 'document' } },
-  { id: '15', type: 'custom', position: { x: 250, y: 700 }, data: { label: 'Office Policy', type: 'document' } },
-  { id: '16', type: 'custom', position: { x: 450, y: 650 }, data: { label: 'Leave Policy', type: 'document' } },
-  { id: '17', type: 'custom', position: { x: 650, y: 550 }, data: { label: 'Compensation', type: 'topic' } },
-  { id: '18', type: 'custom', position: { x: 800, y: 600 }, data: { label: 'Benefits', type: 'topic' } },
-  { id: '19', type: 'custom', position: { x: 600, y: 700 }, data: { label: 'Career Development', type: 'topic' } },
+  { id: '10', type: 'custom', position: { x: 900, y: 400 }, data: { label: 'Revenue Forecast', type: 'document', source: 'gdrive' } },
+  { id: '11', type: 'custom', position: { x: 300, y: 550 }, data: { label: 'Credit Calculator', type: 'document', source: 'gdrive' } },
+  { id: '12', type: 'custom', position: { x: 500, y: 500 }, data: { label: 'Pricing Discussion', type: 'document', source: 'slack' } },
+  { id: '13', type: 'custom', position: { x: 100, y: 500 }, data: { label: 'Siva', type: 'person' } },
+  { id: '14', type: 'custom', position: { x: 50, y: 650 }, data: { label: 'Onboarding Guide', type: 'document', source: 'confluence' } },
+  { id: '15', type: 'custom', position: { x: 250, y: 700 }, data: { label: 'HR Policies', type: 'document', source: 'gdrive' } },
+  { id: '16', type: 'custom', position: { x: 450, y: 650 }, data: { label: 'Team Updates', type: 'document', source: 'slack' } },
+  { id: '17', type: 'custom', position: { x: 650, y: 550 }, data: { label: 'Product Team', type: 'team' } },
+  { id: '18', type: 'custom', position: { x: 800, y: 600 }, data: { label: 'Customer Feedback', type: 'document', source: 'notion' } },
+  { id: '19', type: 'custom', position: { x: 600, y: 700 }, data: { label: 'Meeting Notes', type: 'document', source: 'gmail' } },
   { id: '20', type: 'custom', position: { x: 400, y: 250 }, data: { label: 'Data Team', type: 'team' } },
 ]
 
 const initialEdges: Edge[] = [
-  { id: 'e1-3', source: '1', target: '3', label: 'covers', animated: true, style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
-  { id: 'e1-8', source: '1', target: '8', label: 'includes', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
+  { id: 'e1-3', source: '1', target: '3', label: 'references', animated: true, style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
+  { id: 'e1-8', source: '1', target: '8', label: 'links to', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
   { id: 'e2-4', source: '2', target: '4', label: 'leads', animated: true, style: { stroke: '#3B82F6' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#3B82F6' } },
   { id: 'e2-5', source: '2', target: '5', label: 'manages', style: { stroke: '#3B82F6' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#3B82F6' } },
-  { id: 'e3-8', source: '3', target: '8', label: 'relates to', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
+  { id: 'e3-8', source: '3', target: '8', label: 'documented in', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
   { id: 'e4-5', source: '4', target: '5', label: 'works on', style: { stroke: '#F97316' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#F97316' } },
   { id: 'e6-9', source: '6', target: '9', label: 'leads', animated: true, style: { stroke: '#3B82F6' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#3B82F6' } },
-  { id: 'e7-10', source: '7', target: '10', label: 'defines', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
-  { id: 'e8-10', source: '8', target: '10', label: 'impacts', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
-  { id: 'e11-12', source: '11', target: '12', label: 'measured by', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
-  { id: 'e11-13', source: '11', target: '13', label: 'influenced by', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
-  { id: 'e13-14', source: '13', target: '14', label: 'defined in', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
-  { id: 'e14-15', source: '14', target: '15', label: 'part of', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
-  { id: 'e12-19', source: '12', target: '19', label: 'drives', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
-  { id: 'e17-18', source: '17', target: '18', label: 'includes', animated: true, style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
-  { id: 'e17-11', source: '17', target: '11', label: 'affects', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
-  { id: 'e18-19', source: '18', target: '19', label: 'supports', style: { stroke: '#A855F7' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#A855F7' } },
-  { id: 'e16-13', source: '16', target: '13', label: 'enables', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
+  { id: 'e7-10', source: '7', target: '10', label: 'includes', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
+  { id: 'e8-10', source: '8', target: '10', label: 'tracks', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
+  { id: 'e11-12', source: '11', target: '12', label: 'discussed in', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
+  { id: 'e13-11', source: '13', target: '11', label: 'created', animated: true, style: { stroke: '#3B82F6' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#3B82F6' } },
+  { id: 'e13-12', source: '13', target: '12', label: 'started', style: { stroke: '#3B82F6' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#3B82F6' } },
+  { id: 'e14-15', source: '14', target: '15', label: 'references', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
+  { id: 'e12-16', source: '12', target: '16', label: 'shared in', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
+  { id: 'e17-18', source: '17', target: '18', label: 'collects', animated: true, style: { stroke: '#F97316' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#F97316' } },
+  { id: 'e17-12', source: '17', target: '12', label: 'owns', style: { stroke: '#F97316' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#F97316' } },
+  { id: 'e18-19', source: '18', target: '19', label: 'reviewed in', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
+  { id: 'e16-19', source: '16', target: '19', label: 'mentioned in', style: { stroke: '#22C55E' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#22C55E' } },
   { id: 'e4-20', source: '4', target: '20', label: 'collaborates', style: { stroke: '#F97316' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#F97316' } },
-  { id: 'e20-8', source: '20', target: '8', label: 'specializes in', style: { stroke: '#F97316' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#F97316' } },
+  { id: 'e20-8', source: '20', target: '8', label: 'maintains', style: { stroke: '#F97316' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#F97316' } },
   { id: 'e9-1', source: '9', target: '1', label: 'contributes to', style: { stroke: '#F97316' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#F97316' } },
-  { id: 'e6-12', source: '6', target: '12', label: 'oversees', style: { stroke: '#3B82F6' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#3B82F6' } },
+  { id: 'e6-17', source: '6', target: '17', label: 'member of', style: { stroke: '#3B82F6' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#3B82F6' } },
 ]
 
 interface Document {

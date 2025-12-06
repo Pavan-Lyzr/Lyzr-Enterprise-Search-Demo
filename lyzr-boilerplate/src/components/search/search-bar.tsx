@@ -115,26 +115,28 @@ export function SearchBar({
                 </button>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => setExternalSearch(!externalSearch)}
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setExternalSearch(!externalSearch)}
+                  className="flex items-center gap-2 text-xs"
+                >
+                  <Globe className={cn("size-3.5", externalSearch ? "text-blue-500" : "text-muted-foreground")} />
+                  <span className={cn("text-muted-foreground", externalSearch && "text-blue-500")}>External</span>
+                  <div 
+                    className={cn(
+                      "relative w-8 h-4 rounded-full transition-colors",
+                      externalSearch ? "bg-blue-500" : "bg-muted"
+                    )}
+                  >
+                    <div 
                       className={cn(
-                        "flex items-center justify-center rounded-lg transition-all size-8",
-                        externalSearch
-                          ? "bg-blue-500/10 text-blue-500"
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        "absolute top-0.5 size-3 bg-white rounded-full shadow-sm transition-transform",
+                        externalSearch ? "translate-x-4" : "translate-x-0.5"
                       )}
-                    >
-                      <Globe className="size-4" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top">
-                    {externalSearch ? "External search enabled" : "Enable external search"}
-                  </TooltipContent>
-                </Tooltip>
+                    />
+                  </div>
+                </button>
 
                 <button
                   type="submit"
