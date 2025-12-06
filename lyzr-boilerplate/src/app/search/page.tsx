@@ -16,16 +16,7 @@ import { Button } from "@/components/ui/button"
 function SearchHeader() {
   return (
     <header className="flex items-center justify-between px-6 py-3 border-b border-border bg-card">
-      <Link href="/" className="flex items-center gap-2">
-        <img 
-          src="https://benhamouglobalventures.com/wp-content/uploads/2024/12/18.-Lyzr-500px.png"
-          alt="Lyzr"
-          className="h-6 w-auto object-contain"
-        />
-        <span className="font-medium text-sm text-foreground">
-          Enterprise Search
-        </span>
-      </Link>
+      <h1 className="text-lg font-semibold text-foreground">Search</h1>
       
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="sm" className="text-muted-foreground">
