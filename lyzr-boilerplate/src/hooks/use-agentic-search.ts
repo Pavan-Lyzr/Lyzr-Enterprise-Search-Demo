@@ -310,20 +310,25 @@ export function useAgenticSearch() {
         searchSteps: [...steps],
       }))
 
-      await new Promise((resolve) => setTimeout(resolve, 800 + Math.random() * 400))
+      await new Promise((resolve) => setTimeout(resolve, 600 + Math.random() * 300))
       if (searchIdRef.current !== currentSearchId) return
 
-      steps[i] = {
-        ...steps[i],
-        documents: config.docs,
-      }
-      
-      setState((prev) => ({
-        ...prev,
-        searchSteps: [...steps],
-      }))
+      for (let j = 0; j < config.docs.length; j++) {
+        steps[i] = {
+          ...steps[i],
+          documents: config.docs.slice(0, j + 1),
+        }
+        
+        setState((prev) => ({
+          ...prev,
+          searchSteps: [...steps],
+        }))
 
-      await new Promise((resolve) => setTimeout(resolve, 1200 + Math.random() * 600))
+        await new Promise((resolve) => setTimeout(resolve, 400 + Math.random() * 300))
+        if (searchIdRef.current !== currentSearchId) return
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 600 + Math.random() * 400))
       if (searchIdRef.current !== currentSearchId) return
 
       steps[i] = {
@@ -341,7 +346,7 @@ export function useAgenticSearch() {
         searchSteps: [...steps],
       }))
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => setTimeout(resolve, 300))
       if (searchIdRef.current !== currentSearchId) return
     }
 
