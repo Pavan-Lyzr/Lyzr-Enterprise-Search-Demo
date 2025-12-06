@@ -89,21 +89,20 @@ export default function SearchPage() {
       <div className="flex flex-col h-full overflow-hidden">
         <SearchHeader />
         
-        <div className="shrink-0 bg-background border-b border-border">
-          <div className="px-6 py-4">
+        <div className="shrink-0 bg-background border-b border-border px-6">
+          <div className="py-4">
             <SearchBar
               defaultValue={initialQuery}
               onSearch={handleSearch}
-              className="max-w-4xl"
             />
           </div>
-          <div className="px-6 pb-3">
+          <div className="pb-3">
             <FiltersBar filters={filters} onFiltersChange={setFilters} />
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto min-h-0">
-          <div className="max-w-4xl px-6 py-6 space-y-6">
+          <div className="px-6 py-6 space-y-6">
             {isLoading && !answer && searchSteps.length === 0 && (
               <AnswerPanelSkeleton />
             )}
