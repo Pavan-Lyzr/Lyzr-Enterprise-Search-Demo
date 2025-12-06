@@ -95,10 +95,10 @@ export default function SearchPage() {
 
   return (
     <AppShell showHeader={false} rightSidebar={rightSidebar}>
-      <div className="flex flex-col h-full">
+      <div className="flex flex-col h-full overflow-hidden">
         <SearchHeader />
         
-        <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b border-border">
+        <div className="shrink-0 bg-background border-b border-border">
           <div className="px-6 py-4">
             <SearchBar
               defaultValue={initialQuery}
@@ -111,7 +111,7 @@ export default function SearchPage() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto">
+        <div className="flex-1 overflow-y-auto min-h-0">
           <div className="max-w-4xl px-6 py-6 space-y-6">
             {isLoading && !answer && searchSteps.length === 0 && (
               <AnswerPanelSkeleton />

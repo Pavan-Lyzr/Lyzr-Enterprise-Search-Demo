@@ -301,7 +301,7 @@ export function useAgenticSearch() {
         status: "searching",
         message: `Searching ${config.source}...`,
         documents: [],
-        isExpanded: false,
+        isExpanded: true,
       }
       
       steps.push(newStep)
@@ -310,16 +310,11 @@ export function useAgenticSearch() {
         searchSteps: [...steps],
       }))
 
-      await new Promise((resolve) => setTimeout(resolve, 800))
+      await new Promise((resolve) => setTimeout(resolve, 400))
       if (searchIdRef.current !== currentSearchId) return
 
       steps[i] = {
         ...steps[i],
-        status: config.docs.length > 0 ? "found" : "done",
-        message: config.docs.length > 0 
-          ? `Found ${config.docs.length} result${config.docs.length === 1 ? '' : 's'}`
-          : "No results",
-        documentsFound: config.docs.length,
         documents: config.docs,
       }
       
@@ -328,7 +323,25 @@ export function useAgenticSearch() {
         searchSteps: [...steps],
       }))
 
-      await new Promise((resolve) => setTimeout(resolve, 500))
+      await new Promise((resolve) => setTimeout(resolve, 600))
+      if (searchIdRef.current !== currentSearchId) return
+
+      steps[i] = {
+        ...steps[i],
+        status: config.docs.length > 0 ? "found" : "done",
+        message: config.docs.length > 0 
+          ? `${config.docs.length} result${config.docs.length === 1 ? '' : 's'}`
+          : "No results",
+        documentsFound: config.docs.length,
+        isExpanded: false,
+      }
+      
+      setState((prev) => ({
+        ...prev,
+        searchSteps: [...steps],
+      }))
+
+      await new Promise((resolve) => setTimeout(resolve, 200))
       if (searchIdRef.current !== currentSearchId) return
     }
 

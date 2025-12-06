@@ -255,9 +255,8 @@ export function AnswerPanel({
                 <button
                   onClick={() => onToggleStep?.(step.id)}
                   className={cn(
-                    "w-full flex items-center gap-3 px-4 py-3 transition-all",
+                    "w-full flex items-center gap-3 px-4 py-3 transition-all hover:bg-muted/30",
                     step.status === "searching" && "bg-muted/30",
-                    step.status === "found" && "bg-green-500/5 hover:bg-green-500/10",
                     step.status === "done" && step.documentsFound === 0 && "bg-muted/20 opacity-70"
                   )}
                 >
@@ -275,9 +274,9 @@ export function AnswerPanel({
                   )}
                   {step.status === "found" && (
                     <>
-                      <span className="text-sm text-green-600 font-medium flex items-center gap-1.5">
+                      <span className="text-sm text-muted-foreground flex items-center gap-1.5">
                         <CheckCircle2 className="size-4" />
-                        {step.message}
+                        {step.documentsFound} {step.documentsFound === 1 ? 'result' : 'results'}
                       </span>
                       {step.documents && step.documents.length > 0 && (
                         step.isExpanded ? (
@@ -289,11 +288,11 @@ export function AnswerPanel({
                     </>
                   )}
                   {step.status === "done" && step.documentsFound === 0 && (
-                    <span className="text-sm text-muted-foreground">{step.message}</span>
+                    <span className="text-sm text-muted-foreground">No results</span>
                   )}
                 </button>
                 
-                {step.isExpanded && step.documents && step.documents.length > 0 && (
+                {(step.isExpanded || step.status === "searching") && step.documents && step.documents.length > 0 && (
                   <div className="border-t border-border bg-muted/20 px-4 py-3">
                     <div className="space-y-1">
                       {step.documents.map((doc) => (
@@ -303,6 +302,27 @@ export function AnswerPanel({
                           sourceIcon={step.sourceIcon}
                         />
                       ))}
+                    </div>
+                  </div>
+                )}
+                {step.status === "searching" && (!step.documents || step.documents.length === 0) && (
+                  <div className="border-t border-border bg-muted/20 px-4 py-3">
+                    <div className="space-y-3">
+                      <div className="flex items-start gap-3 animate-pulse">
+                        <div className="size-8 rounded-lg bg-muted shrink-0" />
+                        <div className="flex-1 space-y-2">
+                          <div className="h-4 bg-muted rounded w-3/4" />
+                          <div className="h-3 bg-muted rounded w-full" />
+                          <div className="h-3 bg-muted rounded w-2/3" />
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3 animate-pulse">
+                        <div className="size-8 rounded-lg bg-muted shrink-0" />
+                        <div className="flex-1 space-y-2">
+                          <div className="h-4 bg-muted rounded w-2/3" />
+                          <div className="h-3 bg-muted rounded w-full" />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}
