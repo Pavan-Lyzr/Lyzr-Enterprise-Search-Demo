@@ -96,11 +96,9 @@ function RecentSearchCard({ search }: { search: RecentSearch }) {
 }
 
 export default function HomePage() {
-  const [mounted, setMounted] = React.useState(false)
   const [greeting, setGreeting] = React.useState("Welcome")
   
   React.useEffect(() => {
-    setMounted(true)
     setGreeting(getGreeting())
   }, [])
 

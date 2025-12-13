@@ -9,7 +9,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { Calendar, User, FileType, History, ChevronDown, X } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 
 export interface FilterValue {
   time?: string
@@ -52,7 +51,7 @@ interface FilterButtonProps {
 
 function FilterButton({
   icon,
-  label,
+  label: _label,
   value,
   options,
   onChange,

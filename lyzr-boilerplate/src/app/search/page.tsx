@@ -1,8 +1,8 @@
 "use client"
 
 import * as React from "react"
+import { Suspense } from "react"
 import { useSearchParams } from "next/navigation"
-import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { SearchBar } from "@/components/search/search-bar"
 import { FiltersBar, FilterValue } from "@/components/search/filters-bar"
@@ -34,12 +34,11 @@ function SearchHeader() {
   )
 }
 
-export default function SearchPage() {
+function SearchPageContent() {
   const searchParams = useSearchParams()
   const initialQuery = searchParams.get("q") || ""
   
   const {
-    query,
     answer,
     citations,
     results,
@@ -126,8 +125,8 @@ export default function SearchPage() {
                 people={people.map(p => ({
                   id: p.id,
                   name: p.title,
-                  title: (p as any).snippet || "",
-                  location: (p as any).location,
+                  title: "snippet" in p ? String(p.snippet) : "",
+                  location: "location" in p ? String(p.location) : undefined,
                   avatar: undefined,
                 }))}
               />
@@ -143,7 +142,7 @@ export default function SearchPage() {
                       title: doc.title,
                       snippet: doc.snippet,
                       source: doc.source,
-                      sourceIcon: (doc as any).sourceIcon,
+                      sourceIcon: (doc as DocumentResult & { sourceIcon?: string }).sourceIcon,
                       author: doc.author,
                       updatedAt: doc.updatedAt,
                       tags: doc.tags,
@@ -170,7 +169,7 @@ export default function SearchPage() {
                       title: msg.title,
                       snippet: msg.snippet,
                       source: msg.source,
-                      sourceIcon: (msg as any).sourceIcon,
+                      sourceIcon: (msg as DocumentResult & { sourceIcon?: string }).sourceIcon,
                       author: msg.author,
                       updatedAt: msg.updatedAt,
                     }}
@@ -197,5 +196,19 @@ export default function SearchPage() {
         </div>
       </div>
     </AppShell>
+  )
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={
+      <AppShell title="Search">
+        <div className="flex items-center justify-center h-full">
+          <div className="animate-pulse text-muted-foreground">Loading...</div>
+        </div>
+      </AppShell>
+    }>
+      <SearchPageContent />
+    </Suspense>
   )
 }

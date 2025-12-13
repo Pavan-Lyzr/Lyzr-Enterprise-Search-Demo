@@ -8,21 +8,12 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { 
   Search, 
-  ZoomIn, 
-  ZoomOut, 
-  Maximize2, 
-  RefreshCw,
   Download,
   Users,
-  FileText,
-  Tag,
-  Building2,
-  CircleDot,
   ExternalLink,
   Clock,
   Folder
 } from "lucide-react"
-import { cn } from "@/lib/utils"
 import {
   ReactFlow,
   Controls,
@@ -283,8 +274,8 @@ function DocumentCard({ document }: { document: Document }) {
 }
 
 function KnowledgeGraphFlow() {
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
+  const [nodes, , onNodesChange] = useNodesState(initialNodes)
+  const [edges, , onEdgesChange] = useEdgesState(initialEdges)
   const [selectedNode, setSelectedNode] = React.useState<Node | null>(null)
 
   const onNodeClick = React.useCallback((event: React.MouseEvent, node: Node) => {

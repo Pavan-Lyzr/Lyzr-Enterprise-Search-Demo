@@ -219,7 +219,7 @@ function SourceDocumentItem({ doc, sourceIcon }: { doc: SourceDocument; sourceIc
 
 export function AnswerPanel({
   answer,
-  citations = [],
+  citations: _citations = [],
   searchSteps = [],
   followUps = [],
   isStreaming = false,
