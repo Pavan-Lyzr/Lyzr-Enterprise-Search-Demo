@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "cd lyzr-boilerplate && npm install && npm run build",
+    "start": "cd lyzr-boilerplate && npm run start",
+    "dev": "cd lyzr-boilerplate && npm run dev"
   },
   "keywords": [],
   "author": "",
