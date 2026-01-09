@@ -10,7 +10,12 @@ export async function getDocuments(filters: {
 }) {
   await connectDB();
   
-  const query: any = { is_deleted: false };
+  const query: {
+    is_deleted: boolean;
+    org_id?: string;
+    source?: string;
+    doc_type?: string;
+  } = { is_deleted: false };
   
   if (filters.org_id) query.org_id = filters.org_id;
   if (filters.source) query.source = filters.source;

@@ -28,7 +28,7 @@ export interface IDocument extends MongooseDocument {
   embedding_model?: string;
   embedding_updated_at?: Date;
   is_deleted: boolean;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 const DocumentSchema = new Schema<IDocument>(
