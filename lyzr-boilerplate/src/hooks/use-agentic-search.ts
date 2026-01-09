@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { searchDocuments, type SearchResultChunk } from "@/lib/api/search"
 
 export interface Citation {
   id: string
@@ -24,6 +25,7 @@ export interface SearchResult {
     avatar?: string
   }
   updatedAt?: string
+  timestamp?: string // Raw timestamp for sorting (ISO string)
   url?: string
   tags?: string[]
   location?: string
@@ -73,185 +75,79 @@ const sourceLogos: Record<string, string> = {
   Slack: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Slack_icon_2019.svg/2048px-Slack_icon_2019.svg.png",
   Confluence: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Atlassian_Confluence_2017_logo_%28cropped%29.svg/1200px-Atlassian_Confluence_2017_logo_%28cropped%29.svg.png",
   "Google Drive": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Google_Drive_icon_%282020%29.svg/1147px-Google_Drive_icon_%282020%29.svg.png",
+  "google-drive": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Google_Drive_icon_%282020%29.svg/1147px-Google_Drive_icon_%282020%29.svg.png",
+  "google-calendar": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Google_Calendar_icon_%282020%29.svg/1024px-Google_Calendar_icon_%282020%29.svg.png",
+  "gmail": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Gmail_icon_%282020%29.svg/2560px-Gmail_icon_%282020%29.svg.png",
   Notion: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Notion-logo.svg/2048px-Notion-logo.svg.png",
+  notion: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Notion-logo.svg/2048px-Notion-logo.svg.png",
   GitHub: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Octicons-mark-github.svg/1024px-Octicons-mark-github.svg.png",
+  github: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Octicons-mark-github.svg/1024px-Octicons-mark-github.svg.png",
   Jira: "https://cdn.worldvectorlogo.com/logos/jira-1.svg",
 }
 
-const creditCalculatorAnswer = `Based on my search across your connected sources, here's what I found about the **credit calculator**:
+// Helper to get source display name
+function getSourceDisplayName(source: string): string {
+  const displayNames: Record<string, string> = {
+    'google-drive': 'Google Drive',
+    'google-calendar': 'Google Calendar',
+    'gmail': 'Gmail',
+    'notion': 'Notion',
+    'github': 'GitHub',
+  };
+  return displayNames[source] || source.charAt(0).toUpperCase() + source.slice(1);
+}
 
-## Timeline of Credit Calculator Development
+// Helper to format date
+function formatDate(dateString?: string | null): string {
+  if (!dateString) return '';
+  try {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 0) return 'Today';
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays < 7) return `${diffDays} days ago`;
+    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+    if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
+    return `${Math.floor(diffDays / 365)} years ago`;
+  } catch {
+    return '';
+  }
+}
 
-**1. Initial Logic Shared by Siva**
-@Siva first introduced the new credit calculation logic in a discussion about pricing updates. The formula accounts for usage tiers, enterprise discounts, and monthly commitments.
+// Transform API chunk result to UI SearchResult
+function transformChunkToSearchResult(chunk: SearchResultChunk, index: number): SearchResult {
+  const source = chunk.document?.source || 'unknown';
+  const sourceDisplay = getSourceDisplayName(source);
+  
+  return {
+    id: chunk.chunk_id,
+    type: chunk.document?.doc_type === 'message' ? 'message' : 'document',
+    title: chunk.document?.title || 'Untitled',
+    snippet: chunk.content,
+    source: sourceDisplay,
+    sourceIcon: sourceLogos[source] || sourceLogos[sourceDisplay],
+    author: chunk.document?.author_name ? {
+      name: chunk.document.author_name,
+    } : undefined,
+    updatedAt: formatDate(chunk.document?.updated_at || chunk.document?.created_at),
+    timestamp: chunk.document?.updated_at || chunk.document?.created_at || undefined, // Preserve raw timestamp for sorting
+    url: chunk.document?.url,
+    tags: chunk.document?.metadata?.tags ? 
+      (Array.isArray(chunk.document.metadata.tags) ? chunk.document.metadata.tags : []) :
+      undefined,
+  };
+}
 
-**2. Documentation in Notion**
-The detailed logic was documented in the **[Credit Calculation Logic](notion://page)** page on Notion, including:
-- Base credit rates per API call
-- Volume discount tiers (10%, 20%, 30% for increasing usage)
-- Enterprise custom pricing rules
-
-**3. Spreadsheet by Manoj**
-@Manoj created a practical implementation in **[Credit Calculator Spreadsheet](sheets://doc)** on Google Sheets. This allows the team to:
-- Input usage projections
-- Calculate estimated costs
-- Compare different pricing tiers
-
-**4. Implementation by Jeremy**
-@Jeremy built the actual calculator tool and shared it in **#product-pricing** on Slack. The implementation includes a web interface for customers to estimate their costs.
-
-**5. Current Work by Vidur**
-Now @Vidur is working on integrating this calculator into the main product dashboard, with real-time credit usage tracking and projections.`
-
-const creditCalculatorCitations: Citation[] = [
-  { 
-    id: "1", 
-    title: "Credit pricing discussion", 
-    source: "Slack", 
-    sourceIcon: sourceLogos.Slack,
-    author: "Siva",
-    timestamp: "2 weeks ago",
-    url: "#" 
-  },
-  { 
-    id: "2", 
-    title: "Credit Calculation Logic", 
-    source: "Notion", 
-    sourceIcon: sourceLogos.Notion,
-    author: "Siva",
-    timestamp: "2 weeks ago",
-    url: "#" 
-  },
-  { 
-    id: "3", 
-    title: "Credit Calculator Spreadsheet", 
-    source: "Google Drive", 
-    sourceIcon: sourceLogos["Google Drive"],
-    author: "Manoj",
-    timestamp: "10 days ago",
-    url: "#" 
-  },
-  { 
-    id: "4", 
-    title: "Calculator tool shared", 
-    source: "Slack", 
-    sourceIcon: sourceLogos.Slack,
-    author: "Jeremy",
-    timestamp: "5 days ago",
-    url: "#" 
-  },
-  { 
-    id: "5", 
-    title: "Dashboard integration discussion", 
-    source: "Slack", 
-    sourceIcon: sourceLogos.Slack,
-    author: "Vidur",
-    timestamp: "2 days ago",
-    url: "#" 
-  },
-]
-
-const creditCalculatorResults: SearchResult[] = [
-  {
-    id: "1",
-    type: "message",
-    title: "Siva in #product-pricing",
-    snippet: "Hey team, I've finalized the new credit calculation logic. The formula now includes tiered discounts based on usage volume and special rates for enterprise customers...",
-    source: "Slack",
-    sourceIcon: sourceLogos.Slack,
-    author: { name: "Siva" },
-    channel: "product-pricing",
-    updatedAt: "2 weeks ago",
-    reactions: 12,
-  },
-  {
-    id: "2",
-    type: "document",
-    title: "Credit Calculation Logic",
-    snippet: "This document outlines the credit calculation formula: Base Rate × Usage Units × (1 - Volume Discount). Volume discounts: 0-1000 units = 0%, 1001-5000 = 10%, 5001-10000 = 20%, 10000+ = 30%...",
-    source: "Notion",
-    sourceIcon: sourceLogos.Notion,
-    author: { name: "Siva" },
-    updatedAt: "2 weeks ago",
-    tags: ["Pricing", "Credits"],
-  },
-  {
-    id: "3",
-    type: "document",
-    title: "Credit Calculator Spreadsheet",
-    snippet: "Interactive calculator for estimating credit costs. Enter your projected usage in column B, select your plan tier in column C, and see the calculated cost in column D...",
-    source: "Google Drive",
-    sourceIcon: sourceLogos["Google Drive"],
-    author: { name: "Manoj" },
-    updatedAt: "10 days ago",
-    tags: ["Calculator", "Pricing"],
-  },
-  {
-    id: "4",
-    type: "message",
-    title: "Jeremy in #product-pricing",
-    snippet: "Built the calculator! Check it out here: [link]. It pulls the latest rates from our pricing API and shows real-time estimates. Let me know if you find any edge cases...",
-    source: "Slack",
-    sourceIcon: sourceLogos.Slack,
-    author: { name: "Jeremy" },
-    channel: "product-pricing",
-    updatedAt: "5 days ago",
-    reactions: 8,
-  },
-  {
-    id: "5",
-    type: "message",
-    title: "Vidur in #product-pricing",
-    snippet: "I'm now integrating Jeremy's calculator into the main dashboard. Planning to add real-time usage tracking and monthly projections. Should be ready by end of week...",
-    source: "Slack",
-    sourceIcon: sourceLogos.Slack,
-    author: { name: "Vidur" },
-    channel: "product-pricing",
-    updatedAt: "2 days ago",
-    reactions: 5,
-  },
-]
-
-const creditCalculatorFollowUps: FollowUpQuestion[] = [
-  { id: "1", text: "What are the exact discount tiers for enterprise customers?" },
-  { id: "2", text: "Where can I find the credit calculator spreadsheet?" },
-  { id: "3", text: "When will the dashboard integration be complete?" },
-]
-
-const searchStepsConfig: {
-  source: string
-  icon: string
-  docs: SourceDocument[]
-}[] = [
-  { 
-    source: "Slack", 
-    icon: sourceLogos.Slack, 
-    docs: [
-      { id: "s1", title: "Credit pricing discussion", snippet: "Hey team, I've finalized the new credit calculation logic. The formula now includes tiered discounts based on usage volume...", author: "Siva", timestamp: "2 weeks ago" },
-      { id: "s2", title: "Calculator tool announcement", snippet: "Built the calculator! Check it out here. It pulls the latest rates from our pricing API and shows real-time estimates...", author: "Jeremy", timestamp: "5 days ago" },
-      { id: "s3", title: "Dashboard integration update", snippet: "I'm now integrating Jeremy's calculator into the main dashboard. Planning to add real-time usage tracking...", author: "Vidur", timestamp: "2 days ago" },
-    ]
-  },
-  { 
-    source: "Notion", 
-    icon: sourceLogos.Notion, 
-    docs: [
-      { id: "n1", title: "Credit Calculation Logic", snippet: "This document outlines the credit calculation formula: Base Rate × Usage Units × (1 - Volume Discount). Volume discounts apply at different tiers...", author: "Siva", timestamp: "2 weeks ago" },
-    ]
-  },
-  { 
-    source: "Google Drive", 
-    icon: sourceLogos["Google Drive"], 
-    docs: [
-      { id: "g1", title: "Credit Calculator Spreadsheet", snippet: "Interactive calculator for estimating credit costs. Enter your projected usage in column B, select your plan tier in column C...", author: "Manoj", timestamp: "10 days ago" },
-    ]
-  },
-  { 
-    source: "Confluence", 
-    icon: sourceLogos.Confluence, 
-    docs: []
-  },
-]
+export interface SearchFilters {
+  sources?: string[];
+  time?: string;
+  doc_type?: string;
+  author_id?: string;
+  person?: string; // Alias for author_id for UI consistency
+}
 
 export function useAgenticSearch() {
   const [state, setState] = React.useState<AgenticSearchState>({
@@ -268,8 +164,9 @@ export function useAgenticSearch() {
   })
 
   const searchIdRef = React.useRef(0)
+  const currentFiltersRef = React.useRef<SearchFilters>({})
 
-  const search = React.useCallback(async (query: string) => {
+  const search = React.useCallback(async (query: string, filters?: SearchFilters) => {
     if (!query.trim()) return
     
     const currentSearchId = ++searchIdRef.current
@@ -287,96 +184,155 @@ export function useAgenticSearch() {
       error: null,
     })
 
-    const steps: SourceSearchStep[] = []
-
-    for (let i = 0; i < searchStepsConfig.length; i++) {
-      if (searchIdRef.current !== currentSearchId) return
-      
-      const config = searchStepsConfig[i]
-      
-      const newStep: SourceSearchStep = {
-        id: `search-${currentSearchId}-step-${i}`,
-        source: config.source,
-        sourceIcon: config.icon,
-        status: "searching",
-        message: `Searching ${config.source}...`,
-        documents: [],
-        isExpanded: true,
+    try {
+      // Store current filters (for potential future use)
+      if (filters) {
+        currentFiltersRef.current = filters
       }
       
-      steps.push(newStep)
-      setState((prev) => ({
-        ...prev,
-        searchSteps: [...steps],
-      }))
+      // Build search request - include sources if provided (from @ mentions)
+      // Other filters (time, doc_type, person) are still applied client-side for optimistic rendering
+      const searchRequest: {
+        q: string
+        search_type: 'hybrid'
+        limit: number
+        org_id: string
+        sources?: string[]
+      } = {
+        q: query,
+        search_type: 'hybrid',
+        limit: 100, // Fetch more results to allow client-side filtering
+        org_id: process.env.NEXT_PUBLIC_DEFAULT_ORG_ID || '69559ecc727bfa2037c1d9ec', // Default org_id - should come from auth in production
+      }
+      
+      // If sources are provided (from @ mentions), send them to backend for server-side filtering
+      if (filters?.sources && filters.sources.length > 0 && !filters.sources.includes('all')) {
+        searchRequest.sources = filters.sources
+      }
+      
+      const response = await searchDocuments(searchRequest)
 
-      await new Promise((resolve) => setTimeout(resolve, 1200 + Math.random() * 600))
       if (searchIdRef.current !== currentSearchId) return
 
-      for (let j = 0; j < config.docs.length; j++) {
-        steps[i] = {
-          ...steps[i],
-          documents: config.docs.slice(0, j + 1),
-        }
+      // Transform API results to UI format - results are already sorted by relevance from backend
+      const transformedResults = response.data.map((chunk, idx) => 
+        transformChunkToSearchResult(chunk, idx)
+      )
+
+      // Use AI-generated answer if available, otherwise create citations from results
+      let citations: Citation[] = []
+      let aiAnswerText = ''
+      
+      if (response.ai_answer) {
+        // Use AI-generated answer
+        aiAnswerText = response.ai_answer.answer
         
-        setState((prev) => ({
-          ...prev,
-          searchSteps: [...steps],
+        // Convert AI citations to UI format
+        citations = response.ai_answer.citations.map((citation) => ({
+          id: citation.id,
+          title: citation.title,
+          source: citation.source,
+          sourceIcon: sourceLogos[citation.source.toLowerCase()] || sourceLogos[getSourceDisplayName(citation.source)] || '',
+          author: citation.author,
+          timestamp: '',
+          url: citation.url,
         }))
-
-        await new Promise((resolve) => setTimeout(resolve, 800 + Math.random() * 500))
-        if (searchIdRef.current !== currentSearchId) return
+      } else {
+        // Fallback: create citations from results
+        citations = transformedResults.slice(0, 5).map((result) => ({
+          id: result.id,
+          title: result.title,
+          source: result.source,
+          sourceIcon: result.sourceIcon || '',
+          author: result.author?.name,
+          timestamp: result.updatedAt,
+          url: result.url,
+        }))
       }
 
-      await new Promise((resolve) => setTimeout(resolve, 1000 + Math.random() * 500))
-      if (searchIdRef.current !== currentSearchId) return
-
-      steps[i] = {
-        ...steps[i],
-        status: config.docs.length > 0 ? "found" : "done",
-        message: config.docs.length > 0 
-          ? `${config.docs.length} result${config.docs.length === 1 ? '' : 's'}`
-          : "No results",
-        documentsFound: config.docs.length,
-        isExpanded: false,
-      }
-      
+      // Show all results immediately - no source-by-source grouping
       setState((prev) => ({
         ...prev,
-        searchSteps: [...steps],
+        isSearchingSources: false,
+        results: transformedResults,
+        citations,
+        isLoading: false,
+        searchSteps: [], // Clear search steps - we're showing all results together
       }))
 
+      // Stream the AI answer with animation
       await new Promise((resolve) => setTimeout(resolve, 300))
       if (searchIdRef.current !== currentSearchId) return
-    }
 
-    setState((prev) => ({
-      ...prev,
-      isSearchingSources: false,
-      results: creditCalculatorResults,
-      isLoading: false,
-    }))
+      // If we have an AI answer, stream it; otherwise create a simple answer
+      if (aiAnswerText) {
+        const words = aiAnswerText.split(' ')
+        let answerText = ''
+        
+        for (let i = 0; i < words.length; i++) {
+          await new Promise((resolve) => setTimeout(resolve, 20 + Math.random() * 10))
+          if (searchIdRef.current !== currentSearchId) return
+          
+          answerText += (i > 0 ? ' ' : '') + words[i]
+          setState((prev) => ({
+            ...prev,
+            answer: answerText,
+          }))
+        }
+      } else {
+        // Fallback answer
+        const topResults = transformedResults.slice(0, 3)
+        let currentAnswer = `I found ${response.total} result${response.total === 1 ? '' : 's'} for "${query}". `
+        
+        if (topResults.length > 0) {
+          currentAnswer += `Here are the most relevant:\n\n`
+          
+          topResults.forEach((result, idx) => {
+            currentAnswer += `**${idx + 1}. ${result.title}**\n`
+            currentAnswer += `${result.snippet.substring(0, 200)}${result.snippet.length > 200 ? '...' : ''}\n\n`
+          })
+        }
 
-    await new Promise((resolve) => setTimeout(resolve, 800))
+        // Stream the answer with animation
+        const words = currentAnswer.split(' ')
+        let answerText = ''
+        
+        for (let i = 0; i < words.length; i++) {
+          await new Promise((resolve) => setTimeout(resolve, 30 + Math.random() * 15))
+          if (searchIdRef.current !== currentSearchId) return
+          
+          answerText += (i > 0 ? ' ' : '') + words[i]
+          setState((prev) => ({
+            ...prev,
+            answer: answerText,
+          }))
+        }
+      }
 
-    let currentAnswer = ""
-    const words = creditCalculatorAnswer.split(" ")
-    
-    for (let i = 0; i < words.length; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 35 + Math.random() * 20))
-      currentAnswer += (i > 0 ? " " : "") + words[i]
+      // Generate follow-up questions
+      const followUps: FollowUpQuestion[] = [
+        { id: '1', text: `Tell me more about ${query}` },
+        { id: '2', text: `What are the key points from these results?` },
+        { id: '3', text: `Show me related documents` },
+      ]
+
       setState((prev) => ({
         ...prev,
-        answer: currentAnswer,
+        followUps,
+        isStreaming: false,
+      }))
+    } catch (error) {
+      if (searchIdRef.current !== currentSearchId) return
+      
+      const errorMessage = error instanceof Error ? error.message : 'Search failed'
+      setState((prev) => ({
+        ...prev,
+        error: errorMessage,
+        isLoading: false,
+        isSearchingSources: false,
+        isStreaming: false,
       }))
     }
-
-    setState((prev) => ({
-      ...prev,
-      citations: creditCalculatorCitations,
-      followUps: creditCalculatorFollowUps,
-      isStreaming: false,
-    }))
   }, [])
 
   const toggleStepExpanded = React.useCallback((stepId: string) => {
@@ -410,6 +366,7 @@ export function useAgenticSearch() {
 
   return {
     ...state,
+    query: state.query, // Expose query for filter re-searches
     search,
     toggleStepExpanded,
     askFollowUp,

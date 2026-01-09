@@ -2,9 +2,10 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { AppShell } from "@/components/layout/app-shell"
 import { SearchBar } from "@/components/search/search-bar"
-import { QuickSources } from "@/components/search/source-icons"
+import { QuickSources, SourceConfig, defaultSources } from "@/components/search/source-icons"
 import { Clock, FileText, MessageSquare, Search, ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -97,9 +98,60 @@ function RecentSearchCard({ search }: { search: RecentSearch }) {
 
 export default function HomePage() {
   const [greeting, setGreeting] = React.useState("Welcome")
+  const [excludedSources, setExcludedSources] = React.useState<string[]>([])
+  const router = useRouter()
+  const addSourceRef = React.useRef<((sourceId: string) => void) | null>(null)
   
   React.useEffect(() => {
     setGreeting(getGreeting())
+  }, [])
+
+  const handleSearch = (query: string, sources?: string[]) => {
+    if (!query.trim() && (!sources || sources.length === 0)) return
+    
+    const params = new URLSearchParams()
+    params.set('q', query.trim())
+    if (sources && sources.length > 0) {
+      params.set('sources', sources.join(','))
+    }
+    router.push(`/search?${params.toString()}`)
+  }
+
+  const handleSourceClick = (source: SourceConfig) => {
+    // Add source as chip in SearchBar instead of navigating
+    // Defer the call to avoid updating SearchBar state during HomePage render
+    if (addSourceRef.current) {
+      setTimeout(() => {
+        addSourceRef.current?.(source.id)
+      }, 0)
+    }
+  }
+
+  const handleSourceExclude = (sourceId: string) => {
+    // Exclude source - add to excluded list
+    // The SearchBar's useEffect will automatically add it to selectedSources as a chip
+    setExcludedSources(prev => {
+      if (!prev.includes(sourceId)) {
+        return [...prev, sourceId]
+      }
+      return prev
+    })
+  }
+
+  const handleSourceInclude = (sourceId: string) => {
+    // Re-include source - remove from excluded list
+    // The SearchBar will handle removing the chip when excludedSources changes
+    setExcludedSources(prev => {
+      if (prev.includes(sourceId)) {
+        return prev.filter(id => id !== sourceId)
+      }
+      return prev
+    })
+  }
+
+  // Store the addSource callback in a ref to avoid calling it during render
+  const handleAddSourceRef = React.useCallback((addSource: (sourceId: string) => void) => {
+    addSourceRef.current = addSource
   }, [])
 
   return (
@@ -116,10 +168,24 @@ export default function HomePage() {
               </p>
             </div>
 
-            <SearchBar size="large" autoFocus />
+            <SearchBar 
+              size="large" 
+              autoFocus 
+              onSearch={handleSearch}
+              excludedSources={excludedSources}
+              onExcludedSourcesChange={setExcludedSources}
+              onAddSourceRef={handleAddSourceRef}
+            />
 
             <div className="pb-4">
-              <QuickSources />
+              <QuickSources 
+                sources={defaultSources}
+                excludedSources={excludedSources}
+                onSourceClick={handleSourceClick}
+                onSourceExclude={handleSourceExclude}
+                onSourceInclude={handleSourceInclude}
+                showAddButton={false}
+              />
             </div>
 
             <div className="pt-6">

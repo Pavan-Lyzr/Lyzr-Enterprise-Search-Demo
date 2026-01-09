@@ -61,13 +61,21 @@ interface DocumentCardProps {
 }
 
 export function DocumentCard({ result, className, onClick }: DocumentCardProps) {
+  const handleClick = () => {
+    if (onClick) {
+      onClick()
+    } else if (result.url) {
+      window.open(result.url, '_blank')
+    }
+  }
+
   return (
     <Card 
       className={cn(
-        "group cursor-pointer hover:shadow-md hover:border-primary/30 transition-all",
+        "group cursor-pointer hover:shadow-md hover:border-primary/30 transition-all duration-200",
         className
       )}
-      onClick={onClick}
+      onClick={handleClick}
     >
       <CardContent className="p-4">
         <div className="flex items-start gap-3">

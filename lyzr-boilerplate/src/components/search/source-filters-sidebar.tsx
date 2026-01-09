@@ -39,7 +39,9 @@ interface SourceFiltersSidebarProps {
   selectedSources?: string[]
   onSourcesChange?: (sources: string[]) => void
   totalResults?: number
+  sourceCounts?: Record<string, number> // Real counts from search results
   className?: string
+  disabled?: boolean
 }
 
 export function SourceFiltersSidebar({
@@ -47,9 +49,13 @@ export function SourceFiltersSidebar({
   selectedSources = ["all"],
   onSourcesChange,
   totalResults,
+  sourceCounts = {},
   className,
+  disabled = false,
 }: SourceFiltersSidebarProps) {
   const handleSourceToggle = (sourceId: string) => {
+    if (disabled) return
+    
     if (sourceId === "all") {
       onSourcesChange?.(["all"])
       return
@@ -78,7 +84,7 @@ export function SourceFiltersSidebar({
   }
 
   return (
-    <div className={cn("", className)}>
+    <div className={cn("", className, disabled && "opacity-40 pointer-events-none cursor-not-allowed")}>
       <div className="mb-4">
         <h3 className="text-sm font-medium text-foreground mb-1">Filter by Source</h3>
         <p className="text-xs text-muted-foreground">
@@ -96,15 +102,22 @@ export function SourceFiltersSidebar({
             source.id === "all"
               ? selectedSources.includes("all")
               : selectedSources.includes(source.id)
+          
+          // Use real count if available, otherwise use default
+          const count = source.id === "all" 
+            ? (totalResults || source.count)
+            : (sourceCounts[source.id] ?? source.count)
 
           return (
             <button
               key={source.id}
+              disabled={disabled}
               className={cn(
                 "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-left",
                 isSelected
                   ? "bg-primary/10 text-primary"
-                  : "hover:bg-muted text-foreground"
+                  : "hover:bg-muted text-foreground",
+                disabled && "cursor-not-allowed opacity-50"
               )}
               onClick={() => handleSourceToggle(source.id)}
             >
@@ -127,7 +140,7 @@ export function SourceFiltersSidebar({
                   isSelected && "bg-primary text-primary-foreground"
                 )}
               >
-                {formatCount(source.count)}
+                {formatCount(count)}
               </Badge>
             </button>
           )
