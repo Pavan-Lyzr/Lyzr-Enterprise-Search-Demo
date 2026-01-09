@@ -21,6 +21,7 @@ from bson import ObjectId
 from datetime import datetime
 import json
 import uuid
+import os
 from utils.db_indexes import ensure_indexes
 # BackgroundTasks is used for concurrent syncs
 
@@ -38,9 +39,20 @@ async def startup_event():
 # FastAPI BackgroundTasks handles concurrent syncs automatically
 
 # Enable CORS for Next.js frontend
+# Allow all origins in production (you can restrict this to your Render frontend URL)
+cors_origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5000",
+    "http://127.0.0.1:5000",
+]
+# Add Render frontend URL if provided via environment variable
+if frontend_url := os.getenv("FRONTEND_URL"):
+    cors_origins.append(frontend_url)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -984,5 +996,7 @@ async def reindex_document_endpoint(document_id: str):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    # Use PORT environment variable if available (for Render), otherwise default to 8000
+    port = int(os.getenv("PORT", 8000))
+    uvicorn.run(app, host="0.0.0.0", port=port)
 
